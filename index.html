@@ -1,0 +1,3605 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Interaktif PAI & Budi Pekerti — SAS Ganjil 2026/2027</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Amiri (untuk kaligrafi/istilah Arab yang nyaman dibaca) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX via CDN + Auto-Render -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <!-- Chart.js via CDN (untuk visualisasi data/grafik analitik & stimulus) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            arabic: ['Amiri', 'serif']
+          },
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar ringan agar tampilan bersih */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .arab-text {
+      font-family: 'Amiri', serif;
+      font-size: 1.35rem;
+      line-height: 2;
+      direction: rtl;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-200 selection:text-emerald-900">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVBAR                                                            -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand / Judul -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Ikon Bintang/Bulan Islami SVG -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Kuis PAI &amp; Budi Pekerti</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 truncate">SAS Ganjil 2026/2027 • 30 Soal Terpadu</p>
+        </div>
+      </div>
+
+      <!-- Toolbar Kanan: Timer Ujian (jika aktif), Ekspor HTML, Pengaturan AI, Reset -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Timer Pill (Hanya muncul saat Simulasi Ujian berjalan) -->
+        <div id="examTimerBadge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 font-mono text-xs sm:text-sm font-bold">
+          <svg class="w-4 h-4 text-amber-600 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="examTimerText">60:00</span>
+        </div>
+
+        <!-- Tombol Copy HTML -->
+        <button onclick="copyFullHtml()" title="Salin seluruh kode HTML ke clipboard" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>Copy HTML</span>
+        </button>
+
+        <!-- Tombol Unduh index.html -->
+        <button onclick="downloadHtmlFile()" title="Unduh sebagai file index.html" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span class="hidden sm:inline">Unduh index.html</span>
+          <span class="sm:hidden">Unduh</span>
+        </button>
+
+        <!-- Tombol Pengaturan Gemini API Key -->
+        <button onclick="openSettingsModal()" title="Pengaturan Gemini API Key" class="relative p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer" aria-label="Pengaturan API Key">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span id="apiKeyDot" class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-slate-400 border-2 border-white"></span>
+        </button>
+
+        <!-- Tombol Reset Progres -->
+        <button onclick="openResetModal()" title="Reset seluruh progres" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition cursor-pointer" aria-label="Reset Progres">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION BANNER                                             -->
+  <!-- ===================================================================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SUB-HEADER: MODE SWITCHER & RINGKASAN PROGRES                         -->
+  <!-- ===================================================================== -->
+  <div class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <!-- Mode Switcher & Filter Bab -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+          <button id="btnModeLatihan" onclick="switchMode('latihan')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-white text-emerald-700 shadow-xs">
+            Mode Latihan
+          </button>
+          <button id="btnModeSimulasi" onclick="switchMode('simulasi')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">
+            Simulasi Ujian (60m)
+          </button>
+          <button id="btnModePeta" onclick="switchMode('peta')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">
+            Peta Materi
+          </button>
+        </div>
+
+        <!-- Filter CP / Bab (hanya di Mode Latihan) -->
+        <select id="cpFilterSelect" onchange="applyCpFilter(this.value)" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="all">Semua Bab (30 Soal)</option>
+          <option value="cp1">Bab 1: Akhlak Terpuji (10 Soal)</option>
+          <option value="cp2">Bab 2: Puasa Ramadhan (10 Soal)</option>
+          <option value="cp3">Bab 3: Kisah Nabi Muhammad SAW (10 Soal)</option>
+        </select>
+
+        <!-- Tombol Copy HTML untuk layar kecil -->
+        <button onclick="copyFullHtml()" class="md:hidden inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">
+          Copy HTML
+        </button>
+      </div>
+
+      <!-- Progress Bar & Skor Live -->
+      <div id="progressHeaderPanel" class="flex items-center gap-3 sm:gap-4">
+        <div class="flex-1 sm:w-44">
+          <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+            <span>Progres Terjawab</span>
+            <span id="progressCountText">0 / 30</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="progressBarFill" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div id="liveScoreBox" class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-right shrink-0">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-emerald-700">Nilai Sementara</div>
+          <div id="liveScoreValue" class="text-sm sm:text-base font-extrabold text-emerald-900">0.0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT AREA                                                     -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: PETA MATERI & KISI-KISI LENGKAP                             -->
+    <!-- =================================================================== -->
+    <section id="viewPetaMateri" class="hidden animate-fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold mb-1">Kisi-Kisi SAS Ganjil 2026/2027</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Pemetaan Capaian Pembelajaran &amp; Indikator</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Guru Mata Pelajaran: <strong class="text-slate-700">Wendri Yunita, S.Ag.</strong> • Total 30 Butir Soal (15 PG, 10 Isian, 5 Uraian)</p>
+          </div>
+          <button onclick="switchMode('latihan')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition cursor-pointer shrink-0">
+            Mulai Latihan Sekarang →
+          </button>
+        </div>
+
+        <!-- Rumus Pembobotan Nilai (Dirender KaTeX) -->
+        <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 md:grid-cols-4 gap-3 text-xs sm:text-sm">
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
+            <div class="text-slate-500 font-medium">Pilihan Ganda (15 Soal)</div>
+            <div class="font-bold text-slate-900 mt-1">$\text{Bobot PG} = 15 \times 1 = 15$</div>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
+            <div class="text-slate-500 font-medium">Isian Singkat (10 Soal)</div>
+            <div class="font-bold text-slate-900 mt-1">$\text{Bobot Isian} = 10 \times 1 = 10$</div>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
+            <div class="text-slate-500 font-medium">Uraian / Esai (5 Soal)</div>
+            <div class="font-bold text-slate-900 mt-1">$\text{Bobot Uraian} = 5 \times 2 = 10$</div>
+          </div>
+          <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+            <div class="text-emerald-700 font-medium">Rumus Nilai Akhir</div>
+            <div class="font-bold text-emerald-950 mt-1">$\text{Nilai} = \frac{\text{Skor Perolehan}}{35} \times 100$</div>
+          </div>
+        </div>
+
+        <!-- Chart.js Ringkasan Distribusi Soal & Visualisasi -->
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+          <div class="lg:col-span-1 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <h3 class="text-sm font-bold text-slate-800 mb-2 text-center">Proporsi Bentuk &amp; Bobot Soal</h3>
+            <div class="h-56 relative">
+              <canvas id="kisiChart"></canvas>
+            </div>
+          </div>
+          <div id="petaBabContainer" class="lg:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Diisi otomatis via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: HALAMAN HASIL AKHIR SIMULASI UJIAN                          -->
+    <!-- =================================================================== -->
+    <section id="viewExamResult" class="hidden animate-fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-xs">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">Hasil Simulasi Ujian Selesai</span>
+            <h2 class="text-2xl font-extrabold text-slate-900">Rapor Evaluasi &amp; Pembahasan Lengkap</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Seluruh indikator soal dan pembahasan teori kini terbuka untuk dipelajari.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="evaluateAllExamEssaysWithAI()" id="btnBatchEvalAI" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer flex items-center gap-2">
+              <span>✨ Nilai Semua Esai via AI</span>
+            </button>
+            <button onclick="restartExamSimulation()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer">
+              Ulangi Simulasi Baru
+            </button>
+          </div>
+        </div>
+
+        <!-- Kartu Skor Utama -->
+        <div id="examSummaryCards" class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 mt-6">
+          <!-- Diisi via JS -->
+        </div>
+
+        <!-- Grafik Analisis Capaian per Bab -->
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+            <h3 class="text-sm font-bold text-slate-800 mb-2">Capaian per Kompetensi</h3>
+            <div class="h-56 relative">
+              <canvas id="examResultChart"></canvas>
+            </div>
+          </div>
+          <div class="lg:col-span-2 bg-slate-50 rounded-2xl border border-slate-200 p-4 overflow-y-auto max-h-72">
+            <h3 class="text-sm font-bold text-slate-800 mb-3">Rincian Evaluasi per Indikator Kisi-Kisi</h3>
+            <div id="examIndicatorBreakdown" class="space-y-2 text-xs">
+              <!-- Diisi via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Pembahasan Lengkap Semua 30 Soal Simulasi -->
+        <div class="mt-8">
+          <h3 class="text-lg font-extrabold text-slate-900 mb-4">Pembahasan Lengkap &amp; Penilaian Esai (30 Soal)</h3>
+          <div id="examFullReviewList" class="space-y-5">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: WORKSPACE KUIS UTAMA (MODE LATIHAN & MODE SIMULASI UJIAN)   -->
+    <!-- =================================================================== -->
+    <section id="viewQuizWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- KOLOM KIRI (8/12): KARTU SOAL INTERAKTIF -->
+      <div class="lg:col-span-8 space-y-4">
+        <!-- Banner Info Mode Simulasi Ujian -->
+        <div id="examNoticeBanner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3">
+          <div class="flex items-start gap-2.5">
+            <span class="text-amber-600 text-lg leading-none mt-0.5">⏱️</span>
+            <div class="text-xs sm:text-sm text-amber-900">
+              <strong>Mode Simulasi Ujian Aktif:</strong> Indikator soal, status benar/salah, dan pembahasan disembunyikan sementara hingga ujian dikumpulkan. Jawaban esai akan dinilai pada halaman hasil akhir.
+            </div>
+          </div>
+          <button onclick="openFinishExamModal()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0 shadow-xs transition cursor-pointer">
+            Kumpulkan Ujian
+          </button>
+        </div>
+
+        <!-- Kartu Soal Utama -->
+        <div id="questionCard" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <!-- Header Kartu Soal (TANPA indikator soal sesuai aturan!) -->
+          <div class="px-4 sm:px-6 py-3.5 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="qNumberBadge" class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-extrabold">Soal 1 / 30</span>
+              <span id="qTypeBadge" class="px-2.5 py-1 rounded-lg bg-slate-200/80 text-slate-700 text-xs font-semibold">Pilihan Ganda</span>
+              <span id="qWeightBadge" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-semibold">Bobot: 1</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="qBabBadge" class="text-xs font-semibold text-slate-500">Bab 1: Akhlak Terpuji</span>
+              <!-- Tombol Buka Tutor AI -->
+              <button onclick="toggleTutorDrawer(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                </svg>
+                <span>Tutor AI</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Isi Soal: Stimulus Kaya + Pertanyaan + Area Input -->
+          <div class="p-4 sm:p-6 space-y-5">
+            <!-- Kotak Stimulus Kaya (Bacaan Lengkap, Dialog, Surat, Ilustrasi SVG, atau Grafik Chart.js) -->
+            <div id="stimulusContainer" class="hidden"></div>
+
+            <!-- Teks Pertanyaan -->
+            <div id="questionPrompt" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed"></div>
+
+            <!-- Area Interaksi Jawaban (PG / Isian / Esai) -->
+            <div id="answerInteractionArea"></div>
+
+            <!-- Feedback Instan + Bedah Opsi PG + Penilaian Esai + Kotak Indikator & Teori (HANYA muncul setelah dijawab di Mode Latihan) -->
+            <div id="feedbackAndIndicatorArea" class="hidden space-y-4 pt-2 border-t border-slate-100 animate-fade-in"></div>
+          </div>
+
+          <!-- Footer Navigasi Soal -->
+          <div class="px-4 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+            <button id="btnPrevQuestion" onclick="navigateQuestion(-1)" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+              ← Sebelumnya
+            </button>
+
+            <div class="flex items-center gap-2">
+              <button id="btnMarkDoubt" onclick="toggleDoubtFlag()" class="px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition cursor-pointer">
+                🚩 Ragu-ragu
+              </button>
+              <button id="btnNextQuestion" onclick="navigateQuestion(1)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer">
+                Selanjutnya →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KOLOM KANAN (4/12): NAVIGATOR NOMOR SOAL & RINGKASAN CEPAT -->
+      <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900">Navigasi Nomor Soal</h3>
+            <span id="navSubsetLabel" class="text-xs font-medium text-slate-500">30 Soal</span>
+          </div>
+
+          <!-- Legenda Warna -->
+          <div class="flex flex-wrap gap-2 text-[11px] text-slate-600 mb-3 pb-3 border-b border-slate-100">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500"></span> Benar/Terjawab</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-rose-500"></span> Salah</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400"></span> Ragu</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-slate-200"></span> Belum</span>
+          </div>
+
+          <!-- Grid Nomor Soal -->
+          <div id="questionGridNav" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-6 gap-1.5 max-h-64 overflow-y-auto pr-1">
+            <!-- Diisi otomatis via JS -->
+          </div>
+
+          <!-- Tombol Aksi Bawah Navigator -->
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col gap-2">
+            <button id="btnSidebarFinishExam" onclick="openFinishExamModal()" class="hidden w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
+              Selesai &amp; Kumpulkan Ujian
+            </button>
+            <button onclick="toggleTutorDrawer(true)" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer flex items-center justify-center gap-2">
+              <span>🤖 Tanya Tutor AI Soal Ini</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OVER DRAWER: PANEL TUTOR AI (GEMINI API)                        -->
+  <!-- ===================================================================== -->
+  <div id="tutorDrawerBackdrop" onclick="toggleTutorDrawer(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden"></div>
+  <aside id="tutorDrawer" class="fixed top-0 right-0 h-full w-full sm:w-[440px] bg-white shadow-2xl border-l border-slate-200 z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Header Drawer -->
+    <div class="px-4 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-700 text-white flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center font-bold">🤖</div>
+        <div>
+          <h3 class="text-sm font-bold">Tutor AI PAI &amp; Budi Pekerti</h3>
+          <p id="tutorActiveModelLabel" class="text-[11px] text-indigo-100">Kontekstual • Siap Membantu</p>
+        </div>
+      </div>
+      <button onclick="toggleTutorDrawer(false)" class="p-1.5 rounded-lg hover:bg-white/15 transition cursor-pointer" aria-label="Tutup Tutor AI">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Info Konteks Soal Aktif -->
+    <div class="px-4 py-2.5 bg-indigo-50 border-b border-indigo-100 text-xs text-indigo-900 flex items-center justify-between gap-2">
+      <span id="tutorContextSummary" class="truncate font-medium">Membaca konteks Soal #1...</span>
+      <button onclick="openSettingsModal()" class="underline font-semibold shrink-0 hover:text-indigo-700 cursor-pointer">API Key</button>
+    </div>
+
+    <!-- Chat History Area -->
+    <div id="tutorChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50 text-sm">
+      <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-slate-700 shadow-2xs">
+        Assalamu'alaikum! Saya <strong>Tutor AI</strong>. Saya sudah membaca soal yang sedang kamu buka beserta materinya. Pilih pertanyaan cepat di bawah atau ketik pertanyaanmu sendiri!
+      </div>
+    </div>
+
+    <!-- Quick Prompts -->
+    <div class="px-3 py-2 bg-white border-t border-slate-100 flex flex-wrap gap-1.5">
+      <button onclick="sendTutorQuickPrompt('Jelaskan konsep soal ini dengan analogi kehidupan sehari-hari yang sederhana.')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 text-[11px] font-medium transition cursor-pointer">
+        💡 Jelaskan dengan analogi sederhana
+      </button>
+      <button onclick="sendTutorQuickPrompt('Kenapa jawaban saya kurang tepat atau kurang lengkap? Tolong bimbing tanpa langsung membocorkan jika belum dijawab.')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 text-[11px] font-medium transition cursor-pointer">
+        🔍 Kenapa jawaban saya kurang lengkap?
+      </button>
+      <button onclick="sendTutorQuickPrompt('Berikan contoh kasus nyata lain yang serupa dengan materi soal ini.')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 text-[11px] font-medium transition cursor-pointer">
+        📌 Beri contoh kasus lain
+      </button>
+      <button onclick="sendTutorQuickPrompt('Sebutkan dalil Al-Qur\'an atau Hadis singkat yang berkaitan dengan materi ini.')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 text-[11px] font-medium transition cursor-pointer">
+        📖 Dalil terkait materi ini
+      </button>
+    </div>
+
+    <!-- Input Form -->
+    <form onsubmit="handleTutorSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+      <input id="tutorInputText" type="text" placeholder="Tanyakan materi atau langkah penyelesaian..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <button id="btnSendTutor" type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0">
+        Kirim
+      </button>
+    </form>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: PENGATURAN GEMINI API KEY & UJI KONEKSI                      -->
+  <!-- ===================================================================== -->
+  <div id="settingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 sm:p-6 shadow-xl animate-fade-in space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">⚙️</span>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">Pengaturan Gemini API Key</h3>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Masukkan Gemini API Key pribadi Anda untuk mengaktifkan <strong>Penilaian Esai Semantik Otomatis</strong> dan <strong>Tutor AI</strong>. Kunci disimpan secara lokal di browser Anda (<code>localStorage</code>).
+      </p>
+
+      <div>
+        <label for="apiKeyInput" class="block text-xs font-bold text-slate-700 mb-1.5">Gemini API Key (AIzaSy...)</label>
+        <input id="apiKeyInput" type="password" placeholder="Tempel Gemini API Key di sini..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono" />
+      </div>
+
+      <!-- Status Uji Koneksi -->
+      <div id="apiTestResultBox" class="hidden p-3 rounded-xl text-xs leading-relaxed border"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button type="button" onclick="testGeminiApiConnection()" id="btnTestApi" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition cursor-pointer">
+          🔌 Tes Koneksi API Key
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="clearApiKey()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+            Hapus Kunci
+          </button>
+          <button type="button" onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+            Simpan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: KONFIRMASI RESET PROGRES (PENGGANTI confirm() BROWSER)       -->
+  <!-- ===================================================================== -->
+  <div id="resetModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 sm:p-6 shadow-xl animate-fade-in space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mx-auto">⚠️</div>
+      <div class="text-center space-y-1.5">
+        <h3 class="text-lg font-bold text-slate-900">Reset Seluruh Progres?</h3>
+        <p class="text-xs sm:text-sm text-slate-600">
+          Semua jawaban, nilai, dan riwayat latihan/simulasi akan dihapus dari penyimpanan lokal. Pengaturan API Key tetap aman.
+        </p>
+      </div>
+      <div class="flex items-center gap-2.5 pt-2">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Batal
+        </button>
+        <button onclick="confirmResetProgress()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
+          Ya, Reset Progres
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: KONFIRMASI KUMPULKAN SIMULASI UJIAN                          -->
+  <!-- ===================================================================== -->
+  <div id="finishExamModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 sm:p-6 shadow-xl animate-fade-in space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto">📋</div>
+      <div class="text-center space-y-1.5">
+        <h3 class="text-lg font-bold text-slate-900">Kumpulkan Simulasi Ujian?</h3>
+        <p id="finishExamSummaryText" class="text-xs sm:text-sm text-slate-600">
+          Anda telah menjawab 0 dari 30 soal. Setelah dikumpulkan, waktu berhenti dan halaman hasil akhir akan ditampilkan.
+        </p>
+      </div>
+      <div class="flex items-center gap-2.5 pt-2">
+        <button onclick="closeFinishExamModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Kembali Mengerjakan
+        </button>
+        <button onclick="finishExamSimulation()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
+          Kumpulkan Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC: DATA BANK SOAL, STIMULUS, RENDERING & GEMINI API    -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. PEMETAAN CAPAIAN PEMBELAJARAN & KISI-KISI (SESUAI LAMPIRAN PDF)
+     * =========================================================================
+     * Mata Pelajaran : Pendidikan Agama dan Budi Pekerti
+     * Guru Mapel     : Wendri Yunita, S.Ag.
+     * Total Soal     : 30 (15 PG x 1 = 15, 10 Isian x 1 = 10, 5 Uraian x 2 = 10 -> Total Bobot = 35)
+     */
+    const KISI_MAP = {
+      cp1: {
+        id: 'cp1',
+        title: 'Bab 1: Akhlak Terpuji',
+        subtitle: 'Berbaik sangka (Husnuzan), Berbakti kepada Orang Tua, dan Berbakti kepada Guru',
+        color: 'emerald',
+        totalSoal: 10,
+        rincian: '5 PG (No. 1–5), 3 Isian (No. 16–18), 2 Uraian (No. 26–27)',
+        indikatorList: [
+          'Menunjukkan arti akhlak',
+          'Memahami jenis akhlak (mahmudah & mazmumah)',
+          'Memahami baik sangka dalam bahasa agama (husnuzan)',
+          'Menunjukkan lawan husnuzan (suuzan)',
+          'Menunjukkan alasan berbakti kepada orang tua',
+          'Memahami cara berbakti kepada orang tua',
+          'Menjelaskan akibat tidak berbakti kepada orang tua',
+          'Memahami alasan berbakti kepada guru',
+          'Menjelaskan cara bakti kepada guru',
+          'Memahami akibat tidak berbakti kepada guru'
+        ]
+      },
+      cp2: {
+        id: 'cp2',
+        title: 'Bab 2: Puasa Ramadhan',
+        subtitle: 'Pengertian, Jenis Puasa, Ketentuan (Syarat, Rukun, Sunnah, Pembatal), dan Hikmah Puasa',
+        color: 'sky',
+        totalSoal: 10,
+        rincian: '5 PG (No. 6–10), 3 Isian (No. 19–21), 2 Uraian (No. 28–29)',
+        indikatorList: [
+          'Menunjukkan arti puasa secara bahasa',
+          'Menunjukkan arti puasa secara istilah',
+          'Memahami jenis puasa berdasarkan pengertian puasa',
+          'Memahami jenis puasa berdasarkan hukum pelaksanaannya',
+          'Memahami syarat wajib puasa',
+          'Menunjukkan syarat sah puasa',
+          'Memahami rukun puasa',
+          'Memahami sunnah puasa',
+          'Memahami hal yang membatalkan puasa',
+          'Memahami hikmah puasa'
+        ]
+      },
+      cp3: {
+        id: 'cp3',
+        title: 'Bab 3: Kisah Nabi Muhammad SAW',
+        subtitle: 'Kondisi Arab Pra-Islam, Kelahiran, Silsilah, Masa Kecil–Dewasa, dan Sifat Teladan Rasul',
+        color: 'amber',
+        totalSoal: 10,
+        rincian: '5 PG (No. 11–15), 4 Isian (No. 22–25), 1 Uraian (No. 30)',
+        indikatorList: [
+          'Memahami keadaan bangsa Arab sebelum Islam',
+          'Menunjukkan kapan Nabi Muhammad SAW dilahirkan',
+          'Menjelaskan silsilah keturunan Nabi Muhammad SAW',
+          'Memahami perilaku Nabi Muhammad SAW sewaktu masih kecil',
+          'Memahami perjalanan hidup Nabi Muhammad SAW dari kecil hingga dewasa',
+          'Memahami cara meneladani perilaku berani Nabi Muhammad SAW',
+          'Menunjukkan cara meneladani kejujuran Nabi Muhammad SAW',
+          'Menjelaskan kemandirian Nabi Muhammad SAW dari kecil',
+          'Menjelaskan sifat Nabi Muhammad SAW yang wajib kita teladani',
+          'Menjelaskan empat sifat wajib bagi Rasul'
+        ]
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 2. STIMULUS KAYA MANDIRI (CERITA LENGKAP, DIALOG, SURAT, & ILUSTRASI SVG)
+     * =========================================================================
+     */
+    const STIMULI = {
+      ceritaHusnuzan: {
+        type: 'story',
+        title: 'Bacaan Kisah: Prasangka di Balik Keterlambatan',
+        html: `
+          <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-2.5 text-sm text-slate-700 leading-relaxed">
+            <div class="flex items-center gap-2 text-emerald-800 font-bold text-xs uppercase tracking-wider">
+              <span>📖 Teks Cerita Lengkap</span>
+            </div>
+            <p>Pada hari Senin pagi, Zaki dan Fadil berjanji berangkat bersama ke sekolah pukul 06.30 WIB untuk melaksanakan tugas piket kelas. Hingga pukul 06.45 WIB, Fadil belum juga tiba di depan rumah Zaki. Awalnya, Zaki merasa kesal dan hampir mengira Fadil sengaja mengingkari janji karena malas piket.</p>
+            <p>Namun, Zaki segera teringat nasihat gurunya tentang <em>husnuzan</em>. Zaki menenangkan diri dan berpikir bahwa barangkali ban sepeda Fadil bocor atau ia sedang membantu ibunya di rumah. Tidak lama kemudian, Fadil datang terengah-engah sambil menuntun sepedanya yang kempes. Ternyata dugaan baik Zaki benar; Fadil tetap berusaha berjalan kaki menuntun sepedanya agar tidak mengecewakan Zaki. Mereka pun saling memaafkan dan tetap tiba sebelum bel masuk berbunyi.</p>
+          </div>
+        `
+      },
+      dialogOrangTua: {
+        type: 'dialog',
+        title: 'Naskah Dialog: Bakti di Rumah',
+        html: `
+          <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-2 text-sm text-slate-700">
+            <div class="text-amber-800 font-bold text-xs uppercase tracking-wider mb-1">💬 Naskah Percakapan Lengkap</div>
+            <p><strong>Ibu:</strong> "Nak, tolong kecilkan suara televisi sebentar, ya. Adikmu baru saja tertidur dan kepala Ibu agak pusing."</p>
+            <p><strong>Aisyah:</strong> "Baik, Bu. Maaf Aisyah tidak sadar suaranya terlalu keras. Sekalian Aisyah matikan saja televisinya agar Ibu dan Adik bisa beristirahat dengan tenang. Apakah Ibu mau Aisyah buatkan teh hangat?"</p>
+            <p><strong>Ibu:</strong> "Terima kasih, Nak. Ibu senang sekali memiliki anak yang pengertian dan santun sepertimu."</p>
+          </div>
+        `
+      },
+      suratUntukGuru: {
+        type: 'letter',
+        title: 'Surat Pribadi Siswa untuk Guru',
+        html: `
+          <div class="bg-sky-50/60 border border-sky-200 rounded-2xl p-4 sm:p-5 space-y-2 text-sm text-slate-700 font-serif">
+            <div class="font-sans text-sky-800 font-bold text-xs uppercase tracking-wider mb-1">✉️ Naskah Surat Lengkap</div>
+            <p class="text-right text-xs text-slate-500 font-sans">Bogor, 25 November 2026</p>
+            <p>Assalamu'alaikum warahmatullahi wabarakatuh,</p>
+            <p>Kepada Yth. Ibu Wendri Yunita, S.Ag., Guru PAI tercinta di tempat.</p>
+            <p>Melalui surat sederhana ini, ananda ingin mengucapkan terima kasih yang tulus atas kesabaran Ibu membimbing kami membaca Al-Qur'an dan memahami akhlak mulia. Ananda memohon maaf apabila selama belajar di kelas terkadang kurang fokus atau bercanda saat Ibu menjelaskan. Ananda berjanji akan lebih bersungguh-sungguh menjaga adab dan mendoakan kesehatan Ibu selalu.</p>
+            <p>Wassalamu'alaikum warahmatullahi wabarakatuh.</p>
+            <p class="pt-1 font-semibold">Hormat ananda,<br/>Rafi Pratama (Kelas V)</p>
+          </div>
+        `
+      },
+      svgKlasifikasiPuasa: {
+        type: 'svg',
+        title: 'Skema Klasifikasi Hukum Puasa dalam Islam',
+        html: `
+          <div class="bg-white border border-slate-200 rounded-2xl p-4">
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">📊 Skema Klasifikasi Hukum Puasa</div>
+            <svg viewBox="0 0 640 210" class="w-full h-auto max-h-52 mx-auto" role="img" aria-label="Diagram Pembagian Hukum Puasa">
+              <rect x="220" y="10" width="200" height="38" rx="10" fill="#059669" />
+              <text x="320" y="34" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">HUKUM PUASA</text>
+
+              <line x1="320" y1="48" x2="85" y2="85" stroke="#94a3b8" stroke-width="2" />
+              <line x1="320" y1="48" x2="240" y2="85" stroke="#94a3b8" stroke-width="2" />
+              <line x1="320" y1="48" x2="400" y2="85" stroke="#94a3b8" stroke-width="2" />
+              <line x1="320" y1="48" x2="555" y2="85" stroke="#94a3b8" stroke-width="2" />
+
+              <!-- Wajib -->
+              <rect x="15" y="85" width="140" height="32" rx="8" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" />
+              <text x="85" y="106" text-anchor="middle" fill="#065f46" font-size="12" font-weight="bold">1. Puasa Wajib</text>
+              <rect x="15" y="125" width="140" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="85" y="144" text-anchor="middle" fill="#334155" font-size="11">• Puasa Ramadhan</text>
+              <text x="85" y="162" text-anchor="middle" fill="#334155" font-size="11">• Puasa Qadha</text>
+              <text x="85" y="180" text-anchor="middle" fill="#334155" font-size="11">• Puasa Nazar &amp; Kafarat</text>
+
+              <!-- Sunnah -->
+              <rect x="170" y="85" width="140" height="32" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" />
+              <text x="240" y="106" text-anchor="middle" fill="#075985" font-size="12" font-weight="bold">2. Puasa Sunnah</text>
+              <rect x="170" y="125" width="140" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="240" y="144" text-anchor="middle" fill="#334155" font-size="11">• Senin &amp; Kamis</text>
+              <text x="240" y="162" text-anchor="middle" fill="#334155" font-size="11">• Puasa Arafah (9 Zulhijah)</text>
+              <text x="240" y="180" text-anchor="middle" fill="#334155" font-size="11">• Puasa Syawal 6 Hari</text>
+
+              <!-- Makruh -->
+              <rect x="330" y="85" width="140" height="32" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
+              <text x="400" y="106" text-anchor="middle" fill="#92400e" font-size="12" font-weight="bold">3. Puasa Makruh</text>
+              <rect x="330" y="125" width="140" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="400" y="148" text-anchor="middle" fill="#334155" font-size="11">• Mengkhususkan hari</text>
+              <text x="400" y="165" text-anchor="middle" fill="#334155" font-size="11">Jumat saja tanpa</text>
+              <text x="400" y="182" text-anchor="middle" fill="#334155" font-size="11">diiringi Kamis/Sabtu</text>
+
+              <!-- Haram -->
+              <rect x="485" y="85" width="140" height="32" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5" />
+              <text x="555" y="106" text-anchor="middle" fill="#9f1239" font-size="12" font-weight="bold">4. Puasa Haram</text>
+              <rect x="485" y="125" width="140" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="555" y="144" text-anchor="middle" fill="#334155" font-size="11">• Idul Fitri (1 Syawal)</text>
+              <text x="555" y="162" text-anchor="middle" fill="#334155" font-size="11">• Idul Adha (10 Zulhijah)</text>
+              <text x="555" y="180" text-anchor="middle" fill="#334155" font-size="11">• Hari Tasyrik (11-13 Zulhijah)</text>
+            </svg>
+          </div>
+        `
+      },
+      svgSilsilahNabi: {
+        type: 'svg',
+        title: 'Bagan Silsilah Keluarga Nabi Muhammad SAW',
+        html: `
+          <div class="bg-white border border-slate-200 rounded-2xl p-4">
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">🌳 Bagan Silsilah Utama Nabi Muhammad SAW</div>
+            <svg viewBox="0 0 600 190" class="w-full h-auto max-h-48 mx-auto" role="img" aria-label="Silsilah Nabi Muhammad SAW">
+              <!-- Kakek -->
+              <rect x="190" y="10" width="220" height="34" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5" />
+              <text x="300" y="32" text-anchor="middle" fill="#78350f" font-size="12" font-weight="bold">Kakek: Abdul Muthalib (bin Hasyim)</text>
+
+              <line x1="300" y1="44" x2="170" y2="75" stroke="#94a3b8" stroke-width="2" />
+              <line x1="300" y1="44" x2="430" y2="75" stroke="#94a3b8" stroke-width="2" />
+
+              <!-- Ayah & Paman -->
+              <rect x="70" y="75" width="200" height="34" rx="8" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" />
+              <text x="170" y="97" text-anchor="middle" fill="#065f46" font-size="12" font-weight="bold">Ayah: Abdullah</text>
+
+              <rect x="330" y="75" width="200" height="34" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" />
+              <text x="430" y="97" text-anchor="middle" fill="#075985" font-size="12" font-weight="bold">Ibu: Siti Aminah (binti Wahab)</text>
+
+              <line x1="170" y1="109" x2="300" y2="140" stroke="#059669" stroke-width="2" />
+              <line x1="430" y1="109" x2="300" y2="140" stroke="#059669" stroke-width="2" />
+
+              <!-- Nabi -->
+              <rect x="150" y="140" width="300" height="38" rx="10" fill="#047857" />
+              <text x="300" y="164" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">Nabi Muhammad SAW (Bani Hasyim - Quraisy)</text>
+            </svg>
+          </div>
+        `
+      },
+      ceritaMasaKecilNabi: {
+        type: 'story',
+        title: 'Kisah Keteladanan Masa Kecil & Remaja Nabi Muhammad SAW',
+        html: `
+          <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-2 text-sm text-slate-700 leading-relaxed">
+            <div class="text-amber-800 font-bold text-xs uppercase tracking-wider">📜 Kisah Sirah Nabawiyah</div>
+            <p>Sejak kecil, Nabi Muhammad SAW sudah menjadi yatim piatu. Ayahnya, Abdullah, wafat saat beliau masih dalam kandungan, dan ibunya, Siti Aminah, wafat ketika beliau berusia 6 tahun. Setelah diasuh kakeknya Abdul Muthalib selama dua tahun, beliau diasuh oleh pamannya, Abu Thalib.</p>
+            <p>Meskipun hidup dalam kesederhanaan, Muhammad kecil tidak pernah mengeluh atau bergantung pada orang lain. Beliau membantu pamannya dengan menggembalakan kambing milik penduduk Makkah dan ikut berdagang ke negeri Syam saat berusia 12 tahun. Kejujuran dan amanahnya dalam berdagang membuat penduduk Makkah memberinya gelar terhormat <strong>Al-Amin</strong> (orang yang dapat dipercaya).</p>
+          </div>
+        `
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 3. BANK SOAL UTAMA (MODE LATIHAN - 30 SOAL SESUAI KISI-KISI)
+     *    - No. 1–15  : Pilihan Ganda (PG), bobot 1 per soal
+     *    - No. 16–25 : Isian Singkat, bobot 1 per soal
+     *    - No. 26–30 : Uraian / Esai, bobot 2 per soal (Penilaian AI Semantik / Mandiri)
+     * =========================================================================
+     */
+    const PRACTICE_QUESTIONS = [
+      // ===================== BAB 1: AKHLAK TERPUJI (PG 1-5) =====================
+      {
+        id: 'q1',
+        number: 1,
+        cp: 'cp1',
+        type: 'pg',
+        weight: 1,
+        indicator: '1.1 Menunjukkan arti akhlak',
+        theory: 'Secara bahasa, kata "akhlak" berasal dari bahasa Arab (khuluq) yang berarti budi pekerti, perangai, tingkah laku, atau tabiat yang melekat pada diri seseorang dan muncul secara spontan tanpa dipikirkan terlebih dahulu.',
+        prompt: 'Secara bahasa, kata <em>akhlak</em> berasal dari bahasa Arab <em>khuluq</em> yang memiliki arti ....',
+        options: [
+          'Budi pekerti, perangai, atau tingkah laku spontan',
+          'Ilmu pengetahuan yang dipelajari di sekolah',
+          'Aturan lalu lintas yang berlaku di masyarakat',
+          'Harta kekayaan yang diwariskan oleh orang tua'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Khuluq berarti budi pekerti, perangai, tabiat, atau tingkah laku yang tertanam dalam jiwa.',
+          'Salah. Ilmu pengetahuan disebut al-ilm, bukan pengertian bahasa dari akhlak.',
+          'Salah. Aturan lalu lintas adalah tata tertib umum, bukan makna kata khuluq.',
+          'Salah. Harta warisan disebut mirats, tidak berkaitan dengan arti kata akhlak.'
+        ]
+      },
+      {
+        id: 'q2',
+        number: 2,
+        cp: 'cp1',
+        type: 'pg',
+        weight: 1,
+        indicator: '1.2 Memahami jenis akhlak',
+        theory: 'Dalam ajaran Islam, akhlak dibagi menjadi dua jenis utama: (1) Akhlak Mahmudah (akhlak terpuji/mulia) seperti jujur, sabar, dan berbakti; serta (2) Akhlak Mazmumah (akhlak tercela/buruk) seperti sombong, dusta, dan iri hati.',
+        prompt: 'Perilaku jujur, amanah, rendah hati, dan gemar menolong sesama dalam ajaran Islam termasuk ke dalam golongan ....',
+        options: [
+          'Akhlak mazmumah',
+          'Akhlak mahmudah',
+          'Akhlak jahiliyah',
+          'Akhlak sayyi\'ah'
+        ],
+        correctIndex: 1,
+        optionExplanations: [
+          'Salah. Akhlak mazmumah artinya akhlak tercela atau perilaku buruk.',
+          'Benar! Akhlak mahmudah berarti akhlak terpuji yang diridhai Allah SWT.',
+          'Salah. Jahiliyah merujuk pada masa kebodohan sebelum Islam datang.',
+          'Salah. Sayyi\'ah berarti perbuatan buruk/dosa, kebalikan dari hasanah.'
+        ]
+      },
+      {
+        id: 'q3',
+        number: 3,
+        cp: 'cp1',
+        type: 'pg',
+        weight: 1,
+        stimulusKey: 'ceritaHusnuzan',
+        indicator: '1.3 Memahami baik sangka dalam bahasa agama',
+        theory: 'Berbaik sangka dalam istilah agama Islam disebut Husnuzan (حُسْنُ الظَّنِّ), yaitu sikap mental yang selalu memandang positif dan menduga hal baik terhadap ketetapan Allah SWT, diri sendiri, maupun sesama manusia.',
+        prompt: 'Berdasarkan bacaan kisah di atas, sikap Zaki yang tetap berpikiran positif saat menunggu Fadil dalam istilah agama Islam disebut ....',
+        options: [
+          'Suuzan',
+          'Takabur',
+          'Husnuzan',
+          'Tawadhu'
+        ],
+        correctIndex: 2,
+        optionExplanations: [
+          'Salah. Suuzan artinya berburuk sangka kepada orang lain.',
+          'Salah. Takabur artinya menyombongkan diri dan meremehkan orang lain.',
+          'Benar! Husnuzan artinya berbaik sangka kepada Allah SWT maupun sesama manusia.',
+          'Salah. Tawadhu artinya sikap rendah hati dan tidak sombong.'
+        ]
+      },
+      {
+        id: 'q4',
+        number: 4,
+        cp: 'cp1',
+        type: 'pg',
+        weight: 1,
+        indicator: '1.4 Menunjukkan lawan Husnu zhon',
+        theory: 'Lawan kata dari husnuzan (berbaik sangka) adalah suuzan (سُوْءُ الظَّنِّ), yakni berburuk sangka atau menuduh tanpa bukti yang jelas. Suuzan dilarang dalam Q.S. Al-Hujurat ayat 12 karena sebagian prasangka itu adalah dosa.',
+        prompt: 'Sikap menuduh teman mencuri barang tanpa bukti yang jelas merupakan perilaku tercela yang menjadi lawan dari <em>husnuzan</em>, yaitu ....',
+        options: [
+          'Suuzan',
+          'Qana\'ah',
+          'Istiqamah',
+          'Tawakal'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Suuzan adalah lawan dari husnuzan yang berarti berburuk sangka tanpa dasar.',
+          'Salah. Qana\'ah adalah sikap rela menerima dan merasa cukup atas pemberian Allah SWT.',
+          'Salah. Istiqamah berarti teguh pendirian dalam menjalankan kebaikan.',
+          'Salah. Tawakal adalah berserah diri kepada Allah SWT setelah berusaha maksimal.'
+        ]
+      },
+      {
+        id: 'q5',
+        number: 5,
+        cp: 'cp1',
+        type: 'pg',
+        weight: 1,
+        stimulusKey: 'dialogOrangTua',
+        indicator: '1.5 Menunjukkan alasan berbakti kepada orang tua',
+        theory: 'Berbakti kepada kedua orang tua (birrul walidain) wajib dilakukan karena perintah langsung Allah SWT setelah perintah menyembah-Nya (Q.S. Al-Isra: 23), serta besarnya jasa ibu yang mengandung, melahirkan, menyusui, dan ayah yang mencari nafkah serta mendidik anak.',
+        prompt: 'Mengapa setiap anak Muslim wajib berbakti kepada kedua orang tua seperti yang dicontohkan Aisyah pada dialog di atas?',
+        options: [
+          'Agar selalu diberi uang saku yang lebih banyak setiap hari',
+          'Karena merupakan perintah Allah SWT dan balasan atas jasa besar orang tua',
+          'Supaya dipuji oleh tetangga sebagai anak yang paling hebat',
+          'Karena orang tua tidak pernah melakukan kesalahan sedikit pun'
+        ],
+        correctIndex: 1,
+        optionExplanations: [
+          'Salah. Berbakti bukan dilakukan demi pamrih materi atau uang saku.',
+          'Benar! Birrul walidain adalah perintah Allah SWT sekaligus wujud syukur atas pengorbanan ayah dan ibu.',
+          'Salah. Mengharap pujian manusia (riya) merusak keikhlasan amal.',
+          'Salah. Kewajiban berbakti berlaku selama tidak diperintahkan berbuat maksiat, bukan karena manusia bebas dari khilaf.'
+        ]
+      },
+
+      // ===================== BAB 2: PUASA RAMADHAN (PG 6-10) =====================
+      {
+        id: 'q6',
+        number: 6,
+        cp: 'cp2',
+        type: 'pg',
+        weight: 1,
+        indicator: '2.1 Menunjukkan arti puasa secara bahasa',
+        theory: 'Secara bahasa (etimologi), puasa dalam bahasa Arab disebut Ash-Shaum (الصَّوْمُ) atau Ash-Shiyam (الصِّيَامُ) yang artinya menahan diri dari sesuatu (al-imsak).',
+        prompt: 'Secara bahasa (etimologi), kata puasa berasal dari bahasa Arab <em>ash-shaum</em> atau <em>ash-shiyam</em> yang berarti ....',
+        options: [
+          'Menahan diri dari sesuatu',
+          'Membersihkan harta benda',
+          'Mengunjungi Baitullah di Makkah',
+          'Membaca Al-Qur\'an di malam hari'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Ash-shaum secara bahasa berarti menahan diri (al-imsak) dari segala sesuatu.',
+          'Salah. Membersihkan harta adalah makna bahasa dari zakat.',
+          'Salah. Mengunjungi Baitullah adalah pengertian ibadah haji atau umrah.',
+          'Salah. Membaca Al-Qur\'an di malam hari adalah tadarus atau qiyamul lail.'
+        ]
+      },
+      {
+        id: 'q7',
+        number: 7,
+        cp: 'cp2',
+        type: 'pg',
+        weight: 1,
+        indicator: '2.2 Menunjukkan arti puasa secara istilah',
+        theory: 'Secara istilah syariat, puasa adalah menahan diri dari makan, minum, serta segala hal yang membatalkan puasa mulai dari terbit fajar shadiq (waktu Subuh) hingga terbenam matahari (waktu Magrib) dengan niat karena Allah SWT.',
+        prompt: 'Batas waktu pelaksanaan ibadah puasa menurut pengertian istilah syariat Islam dimulai sejak ....',
+        options: [
+          'Tengah malam pukul 00.00 hingga pukul 12.00 siang',
+          'Terbit fajar shadiq hingga terbenam matahari',
+          'Waktu Isya hingga terbit matahari di pagi hari',
+          'Waktu Zuhur hingga berkumandangnya azan Asar'
+        ],
+        correctIndex: 1,
+        optionExplanations: [
+          'Salah. Waktu puasa mengikuti fenomena alam syar\'i, bukan jam 00.00–12.00.',
+          'Benar! Puasa dimulai sejak terbit fajar shadiq (Subuh) sampai terbenam matahari (Magrib).',
+          'Salah. Waktu Isya hingga terbit matahari adalah waktu malam.',
+          'Salah. Zuhur hingga Asar hanyalah sebagian waktu di siang hari.'
+        ]
+      },
+      {
+        id: 'q8',
+        number: 8,
+        cp: 'cp2',
+        type: 'pg',
+        weight: 1,
+        stimulusKey: 'svgKlasifikasiPuasa',
+        indicator: '2.4 Memahami jenis puasa berdasarkan hukum pelaksanaannya',
+        theory: 'Berdasarkan hukum pelaksanaannya, puasa terbagi menjadi empat: Wajib (Ramadhan, Qadha, Nazar, Kafarat), Sunnah (Senin-Kamis, Arafah, Syawal, Asyura), Makruh (mengkhususkan hari Jumat), dan Haram (Hari Raya Idul Fitri, Idul Adha, serta Hari Tasyrik 11, 12, 13 Zulhijah).',
+        prompt: 'Perhatikan skema klasifikasi hukum puasa di atas! Hari-hari berikut ini yang <strong>diharamkan</strong> untuk berpuasa adalah ....',
+        options: [
+          'Hari Senin dan hari Kamis setiap pekan',
+          'Tanggal 9 Zulhijah (Hari Arafah)',
+          'Tanggal 1 Syawal (Idul Fitri) dan Hari Tasyrik (11–13 Zulhijah)',
+          'Enam hari pada bulan Syawal setelah Idul Fitri'
+        ],
+        correctIndex: 2,
+        optionExplanations: [
+          'Salah. Puasa Senin dan Kamis hukumnya sunnah.',
+          'Salah. Puasa Arafah tanggal 9 Zulhijah hukumnya sunnah muakkad bagi yang tidak berhaji.',
+          'Benar! Berpuasa pada 1 Syawal, 10 Zulhijah, dan Hari Tasyrik (11–13 Zulhijah) hukumnya haram.',
+          'Salah. Puasa 6 hari di bulan Syawal hukumnya sunnah.'
+        ]
+      },
+      {
+        id: 'q9',
+        number: 9,
+        cp: 'cp2',
+        type: 'pg',
+        weight: 1,
+        indicator: '2.5 Memahami syarat wajib Puasa',
+        theory: 'Syarat wajib puasa adalah hal-hal yang menyebabkan seseorang wajib melaksanakan puasa Ramadhan, yaitu: (1) Beragama Islam, (2) Baligh (dewasa), (3) Berakal sehat, dan (4) Mampu/kuasa melaksanakannya (tidak sedang sakit parah atau musafir berat).',
+        prompt: 'Berikut ini yang termasuk <strong>syarat wajib</strong> puasa Ramadhan adalah ....',
+        options: [
+          'Suci dari haid dan nifas',
+          'Baligh (dewasa) dan berakal sehat',
+          'Menyegerakan berbuka puasa',
+          'Makan sahur sebelum waktu Subuh'
+        ],
+        correctIndex: 1,
+        optionExplanations: [
+          'Salah. Suci dari haid dan nifas termasuk syarat sah puasa.',
+          'Benar! Islam, baligh, berakal sehat, dan mampu merupakan syarat wajib puasa.',
+          'Salah. Menyegerakan berbuka termasuk sunnah puasa.',
+          'Salah. Makan sahur merupakan sunnah puasa yang penuh berkah.'
+        ]
+      },
+      {
+        id: 'q10',
+        number: 10,
+        cp: 'cp2',
+        type: 'pg',
+        weight: 1,
+        indicator: '2.7 Memahami Rukun Puasa',
+        theory: 'Rukun puasa adalah hal pokok yang harus dikerjakan agar puasa sah, ada dua macam: (1) Niat di malam hari sebelum fajar untuk puasa wajib, dan (2) Menahan diri (imsak) dari segala hal yang membatalkan puasa sejak terbit fajar hingga terbenam matahari.',
+        prompt: 'Rukun puasa yang harus dilakukan pada malam hari sebelum terbit fajar untuk puasa Ramadhan adalah ....',
+        options: [
+          'Membaca niat puasa karena Allah SWT',
+          'Berbuka dengan kurma atau air putih',
+          'Melaksanakan salat Tarawih berjamaah',
+          'Bersedekah kepada fakir miskin'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Niat puasa (tabyitun niyyah) di malam hari adalah rukun pertama puasa Ramadhan.',
+          'Salah. Berbuka dengan kurma adalah sunnah puasa.',
+          'Salah. Salat Tarawih adalah amalan sunnah di malam bulan Ramadhan.',
+          'Salah. Bersedekah adalah amalan sunnah yang sangat dianjurkan, bukan rukun puasa.'
+        ]
+      },
+
+      // ===================== BAB 3: KISAH NABI MUHAMMAD SAW (PG 11-15) =====================
+      {
+        id: 'q11',
+        number: 11,
+        cp: 'cp3',
+        type: 'pg',
+        weight: 1,
+        indicator: '3.1 Memahami keadaan bangsa Arab sebelum Islam',
+        theory: 'Keadaan bangsa Arab sebelum datangnya Islam disebut zaman Jahiliyah (zaman kebodohan dalam akhlak dan akidah). Masyarakatnya menyembah berhala (paganisme), gemar berjudi, minum khamar, bertikai antarsuku, serta merendahkan derajat kaum perempuan.',
+        prompt: 'Masa kehidupan bangsa Arab sebelum diutusnya Nabi Muhammad SAW dikenal sebagai zaman <em>Jahiliyah</em> karena masyarakatnya ....',
+        options: [
+          'Sudah mengenal teknologi modern dan ilmu astronomi',
+          'Menyembah berhala, berjudi, dan sering bertikai antarsuku',
+          'Hidup rukun, damai, dan taat menyembah Allah SWT',
+          'Tidak memiliki kemampuan berdagang maupun bersyair'
+        ],
+        correctIndex: 1,
+        optionExplanations: [
+          'Salah. Istilah jahiliyah merujuk pada kebodohan moral dan akidah, bukan ketidakmampuan membaca/bersyair.',
+          'Benar! Bangsa Arab pra-Islam menyembah berhala, gemar berjudi, mabuk, dan berperang antarsuku.',
+          'Salah. Kehidupan damai dalam tauhid baru terwujud setelah dakwah Islam.',
+          'Salah. Bangsa Arab justru terkenal pandai bersyair dan berdagang, namun rusak akhlaknya.'
+        ]
+      },
+      {
+        id: 'q12',
+        number: 12,
+        cp: 'cp3',
+        type: 'pg',
+        weight: 1,
+        indicator: '3.2 Menunjukkan kapan Nabi Muhammad dilahirkan',
+        theory: 'Nabi Muhammad SAW dilahirkan di Kota Makkah pada hari Senin, tanggal 12 Rabiul Awal Tahun Gajah (bertepatan dengan 20 April 571 M). Dinamakan Tahun Gajah karena pada tahun itu pasukan bergajah Raja Abrahah hendak menghancurkan Ka\'bah.',
+        prompt: 'Nabi Muhammad SAW dilahirkan di Kota Makkah pada hari Senin tanggal ....',
+        options: [
+          '12 Rabiul Awal Tahun Gajah',
+          '17 Ramadhan Tahun Gajah',
+          '10 Muharram Tahun Hijriah',
+          '27 Rajab Tahun Gajah'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Nabi Muhammad SAW lahir pada Senin, 12 Rabiul Awal Tahun Gajah (571 M).',
+          'Salah. 17 Ramadhan adalah peristiwa Nuzulul Qur\'an.',
+          'Salah. 10 Muharram adalah hari Asyura.',
+          'Salah. 27 Rajab diperingati sebagai peristiwa Isra Mi\'raj.'
+        ]
+      },
+      {
+        id: 'q13',
+        number: 13,
+        cp: 'cp3',
+        type: 'pg',
+        weight: 1,
+        stimulusKey: 'svgSilsilahNabi',
+        indicator: '3.3 Menjelaskan silsilah keturunan Nabi Muhammad SAW',
+        theory: 'Nabi Muhammad SAW berasal dari suku Quraisy kabilah Bani Hasyim. Ayahnya bernama Abdullah bin Abdul Muthalib, sedangkan ibunya bernama Siti Aminah binti Wahab.',
+        prompt: 'Perhatikan bagan silsilah di atas! Nama ayah dan ibu kandung Nabi Muhammad SAW secara berturut-turut adalah ....',
+        options: [
+          'Abu Thalib dan Siti Khadijah',
+          'Abdul Muthalib dan Halimah As-Sa\'diyah',
+          'Abdullah dan Siti Aminah',
+          'Hamzah dan Fatimah Az-Zahra'
+        ],
+        correctIndex: 2,
+        optionExplanations: [
+          'Salah. Abu Thalib adalah paman Nabi dan Siti Khadijah adalah istri pertama Nabi.',
+          'Salah. Abdul Muthalib adalah kakek Nabi dan Halimah As-Sa\'diyah adalah ibu susuan Nabi.',
+          'Benar! Ayah Nabi bernama Abdullah bin Abdul Muthalib dan ibunya bernama Siti Aminah.',
+          'Salah. Hamzah adalah paman Nabi dan Fatimah adalah putri Nabi.'
+        ]
+      },
+      {
+        id: 'q14',
+        number: 14,
+        cp: 'cp3',
+        type: 'pg',
+        weight: 1,
+        stimulusKey: 'ceritaMasaKecilNabi',
+        indicator: '3.7 Menunjukkan cara meneladani kejujuran Nabi Muhammad SAW',
+        theory: 'Sejak muda Nabi Muhammad SAW dijuluki Al-Amin (yang dapat dipercaya) karena kejujurannya dalam bertutur kata maupun berdagang. Siswa dapat meneladaninya dengan tidak menyontek saat ujian, mengembalikan barang temuan, dan berkata apa adanya.',
+        prompt: 'Berdasarkan kisah di atas, cara paling tepat bagi seorang pelajar untuk meneladani gelar <em>Al-Amin</em> Nabi Muhammad SAW di sekolah adalah ....',
+        options: [
+          'Mengerjakan soal ujian dengan jujur tanpa menyontek teman',
+          'Menyembunyikan pulpen teman yang terjatuh di lantai kelas',
+          'Meminta orang tua mengerjakan seluruh tugas rumah',
+          'Berbicara berlebihan agar terlihat paling pandai di kelas'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Tidak menyontek saat ujian adalah wujud nyata kejujuran dan amanah pelajar.',
+          'Salah. Menyembunyikan barang teman bertentangan dengan sifat amanah.',
+          'Salah. Meminta orang lain mengerjakan tugas sendiri menunjukkan ketidakmandirian dan ketidakjujuran.',
+          'Salah. Berbicara berlebihan bertentangan dengan keteladanan Nabi yang santun dan jujur.'
+        ]
+      },
+      {
+        id: 'q15',
+        number: 15,
+        cp: 'cp3',
+        type: 'pg',
+        weight: 1,
+        indicator: '3.10 Menjelaskan empat sifat wajib bagi Rasul',
+        theory: 'Empat sifat wajib bagi Rasul adalah: (1) Siddiq = jujur/benar, (2) Amanah = dapat dipercaya, (3) Tabligh = menyampaikan wahyu, dan (4) Fathanah = cerdas/bijaksana.',
+        prompt: 'Sifat wajib bagi Rasul yang memiliki arti <strong>cerdas dan bijaksana</strong> dalam menyelesaikan setiap persoalan umat adalah ....',
+        options: [
+          'Siddiq',
+          'Amanah',
+          'Tabligh',
+          'Fathanah'
+        ],
+        correctIndex: 3,
+        optionExplanations: [
+          'Salah. Siddiq artinya benar atau jujur.',
+          'Salah. Amanah artinya dapat dipercaya.',
+          'Salah. Tabligh artinya menyampaikan wahyu dari Allah SWT.',
+          'Benar! Fathanah artinya cerdas, pandai, dan bijaksana.'
+        ]
+      },
+
+      // ===================== ISIAN SINGKAT (NO 16-25, BOBOT 1) =====================
+      // Bab 1: 3 Isian (16, 17, 18)
+      {
+        id: 'q16',
+        number: 16,
+        cp: 'cp1',
+        type: 'isian',
+        weight: 1,
+        indicator: '1.6 Memahami cara berbakti kepada orang tua',
+        theory: 'Cara berbakti kepada orang tua antara lain: bertutur kata lembut (tidak berkata "ah"), mematuhi perintahnya selama dalam kebaikan, membantu pekerjaan rumah, serta mendoakan keduanya setiap selesai salat.',
+        prompt: 'Ketika berbicara dengan ayah dan ibu, kita harus menggunakan nada suara yang lembut dan sopan, serta dilarang mengucapkan kata kasar seperti perkataan ....',
+        acceptedAnswers: ['ah', 'uh', 'uf', 'uff', 'kasar', 'bentakan'],
+        sampleAnswer: 'ah (atau uff)',
+        explanation: 'Dalam Q.S. Al-Isra ayat 23, Allah SWT melarang seorang anak mengucapkan perkataan "ah" (uff) maupun membentak kedua orang tuanya.'
+      },
+      {
+        id: 'q17',
+        number: 17,
+        cp: 'cp1',
+        type: 'isian',
+        weight: 1,
+        indicator: '1.8 Memahami alasan berbakti kepada guru',
+        theory: 'Guru adalah orang tua kedua kita di sekolah yang membimbing ilmu pengetahuan, akhlak, dan budi pekerti sehingga kita terbebas dari kebodohan dan meraih keberkahan ilmu.',
+        prompt: 'Guru disebut sebagai orang tua kedua di sekolah karena berjasa mendidik akhlak dan membimbing kita agar memperoleh keberkahan ....',
+        acceptedAnswers: ['ilmu', 'pengetahuan', 'ilmu pengetahuan', 'belajar'],
+        sampleAnswer: 'ilmu',
+        explanation: 'Berbakti kepada guru menjadikan ilmu yang kita pelajari bermanfaat dan penuh keberkahan dunia akhirat.'
+      },
+      {
+        id: 'q18',
+        number: 18,
+        cp: 'cp1',
+        type: 'isian',
+        weight: 1,
+        stimulusKey: 'suratUntukGuru',
+        indicator: '1.9 Menjelaskan cara bakti kepada guru',
+        theory: 'Cara berbakti kepada guru meliputi: mengucapkan salam saat bertemu, menyimak pelajaran dengan saksama, melaksanakan nasihat dan tugas dari guru, serta mendoakan kebaikan bagi guru.',
+        prompt: 'Berdasarkan surat Rafi di atas, salah satu cara berbakti kepada guru saat kegiatan belajar di kelas berlangsung adalah menyimak penjelasan guru dengan penuh ....',
+        acceptedAnswers: ['perhatian', 'fokus', 'saksama', 'sungguh-sungguh', 'tertib', 'adab'],
+        sampleAnswer: 'perhatian (atau saksama / fokus)',
+        explanation: 'Menyimak penjelasan guru dengan penuh perhatian dan tidak bercanda saat pelajaran adalah adab utama murid kepada guru.'
+      },
+
+      // Bab 2: 3 Isian (19, 20, 21)
+      {
+        id: 'q19',
+        number: 19,
+        cp: 'cp2',
+        type: 'isian',
+        weight: 1,
+        indicator: '2.3 Memahami jenis puasa berdasarkan pengertian puasa',
+        theory: 'Puasa wajib adalah puasa yang apabila dikerjakan mendapat pahala dan apabila ditinggalkan mendapat dosa, contoh utamanya adalah puasa di bulan Ramadhan.',
+        prompt: 'Puasa yang hukumnya wajib dilaksanakan oleh setiap Muslim yang memenuhi syarat selama satu bulan penuh pada bulan ke-9 kalender Hijriah adalah puasa ....',
+        acceptedAnswers: ['ramadhan', 'ramadan'],
+        sampleAnswer: 'Ramadhan',
+        explanation: 'Puasa Ramadhan merupakan rukun Islam keempat yang diwajibkan atas setiap Muslim yang baligh, berakal, dan mampu.'
+      },
+      {
+        id: 'q20',
+        number: 20,
+        cp: 'cp2',
+        type: 'isian',
+        weight: 1,
+        indicator: '2.6 Menunjukkan syarat sah puasa',
+        theory: 'Syarat sah puasa adalah hal-hal yang menentukan sah atau tidaknya puasa seseorang, yaitu: (1) Beragama Islam, (2) Mumayyiz (dapat membedakan baik dan buruk), (3) Suci dari haid dan nifas bagi perempuan, dan (4) Berpuasa pada waktu yang diperbolehkan.',
+        prompt: 'Bagi seorang perempuan Muslimah, salah satu syarat sah puasa adalah dalam keadaan suci dari haid dan ....',
+        acceptedAnswers: ['nifas'],
+        sampleAnswer: 'nifas',
+        explanation: 'Perempuan yang sedang mengalami haid atau nifas tidak sah berpuasa dan wajib mengqadha (mengganti) puasanya di hari lain.'
+      },
+      {
+        id: 'q21',
+        number: 21,
+        cp: 'cp2',
+        type: 'isian',
+        weight: 1,
+        indicator: '2.8 Memahami sunnah Puasa',
+        theory: 'Sunnah-sunnah puasa antara lain: mengakhirkan makan sahur, menyegerakan berbuka saat azan Magrib tiba, berdoa ketika berbuka, berbuka dengan kurma atau air putih, dan memperbanyak tadarus Al-Qur\'an.',
+        prompt: 'Makan dan minum pada waktu dini hari menjelang terbit fajar sebelum berpuasa disebut makan ....',
+        acceptedAnswers: ['sahur'],
+        sampleAnswer: 'sahur',
+        explanation: 'Makan sahur hukumnya sunnah muakkad dan mengandung keberkahan serta kekuatan fisik untuk menjalankan puasa seharian.'
+      },
+
+      // Bab 3: 4 Isian (22, 23, 24, 25)
+      {
+        id: 'q22',
+        number: 22,
+        cp: 'cp3',
+        type: 'isian',
+        weight: 1,
+        indicator: '3.4 Memahami perilaku Nabi Muhammad sewaktu masih kecil',
+        theory: 'Sewaktu kecil Nabi Muhammad SAW diasuh oleh ibu susuannya bernama Halimah As-Sa\'diyah di perkampungan Bani Sa\'ad. Beliau tumbuh sebagai anak yang santun, tidak pernah berebut makanan, dan menyayangi saudara susuannya.',
+        prompt: 'Nama perempuan yang menyusui dan mengasuh Nabi Muhammad SAW di perkampungan Bani Sa\'ad sewaktu kecil adalah ....',
+        acceptedAnswers: ['halimah', 'halimah as-sadiyah', 'halimah assadiyah', 'halimah as sa diyah', 'siti halimah'],
+        sampleAnswer: 'Halimah As-Sa\'diyah',
+        explanation: 'Halimah As-Sa\'diyah adalah ibu susuan Nabi Muhammad SAW yang merawat beliau dengan penuh kasih sayang di pedesaan Bani Sa\'ad.'
+      },
+      {
+        id: 'q23',
+        number: 23,
+        cp: 'cp3',
+        type: 'isian',
+        weight: 1,
+        indicator: '3.5 Memahami perjalanan hidup Nabi Muhammad dari kecil hingga dewasa',
+        theory: 'Pada usia 8 tahun setelah kakeknya Abdul Muthalib wafat, Nabi Muhammad SAW diasuh oleh pamannya bernama Abu Thalib yang sangat menyayangi dan melindunginya hingga dewasa.',
+        prompt: 'Setelah kakeknya Abdul Muthalib wafat saat Nabi Muhammad SAW berusia 8 tahun, pengasuhan beliau dilanjutkan oleh pamannya yang bernama ....',
+        acceptedAnswers: ['abu thalib', 'abu talib'],
+        sampleAnswer: 'Abu Thalib',
+        explanation: 'Abu Thalib mengasuh Nabi Muhammad SAW sejak usia 8 tahun dan selalu membela dakwah beliau di Makkah.'
+      },
+      {
+        id: 'q24',
+        number: 24,
+        cp: 'cp3',
+        type: 'isian',
+        weight: 1,
+        indicator: '3.8 Menjelaskan kemandirian Nabi Muhammad SAW dari kecil',
+        theory: 'Sejak kecil Nabi Muhammad SAW sudah hidup mandiri dan pekerja keras. Beliau membantu pamannya dengan menggembalakan kambing penduduk Makkah serta berdagang tanpa bergantung pada belas kasihan orang lain.',
+        prompt: 'Pekerjaan yang dilakukan Nabi Muhammad SAW sejak masa kecil untuk melatih kemandirian dan membantu pamannya adalah menggembalakan ....',
+        acceptedAnswers: ['kambing', 'domba', 'ternak'],
+        sampleAnswer: 'kambing',
+        explanation: 'Menggembalakan kambing melatih kesabaran, ketelitian, tanggung jawab, dan kemandirian Nabi Muhammad SAW sejak dini.'
+      },
+      {
+        id: 'q25',
+        number: 25,
+        cp: 'cp3',
+        type: 'isian',
+        weight: 1,
+        indicator: '3.9 Menjelaskan sifat Nabi Muhammad yang wajib kita teladani',
+        theory: 'Nabi Muhammad SAW diutus untuk menyempurnakan akhlak mulia dan menjadi suri teladan yang baik (Uswatun Hasanah) bagi seluruh umat manusia dalam kejujuran, kasih sayang, kesabaran, dan keberanian membela kebenaran.',
+        prompt: 'Dalam Al-Qur\'an surat Al-Ahzab ayat 21, Nabi Muhammad SAW disebut sebagai <em>Uswatun Hasanah</em> yang artinya suri .... yang baik.',
+        acceptedAnswers: ['teladan', 'tauladan', 'contoh'],
+        sampleAnswer: 'teladan',
+        explanation: 'Uswatun Hasanah berarti suri teladan yang baik yang wajib dicontoh dalam ucapan dan perbuatan sehari-hari.'
+      },
+
+      // ===================== URAIAN / ESAI (NO 26-30, BOBOT 2) =====================
+      // Bab 1: 2 Uraian (26, 27)
+      {
+        id: 'q26',
+        number: 26,
+        cp: 'cp1',
+        type: 'esai',
+        weight: 2,
+        indicator: '1.7 Menjelaskan akibat tidak berbakti kepada orang tua',
+        theory: 'Durhaka kepada orang tua (uququl walidain) termasuk dosa besar setelah syirik. Akibatnya antara lain mendapat murka Allah SWT, amal ibadah tertolak, hidup tidak tenang/sempit rezekinya, dan diancam siksa neraka di akhirat.',
+        prompt: 'Jelaskan 3 akibat buruk di dunia maupun di akhirat bagi seorang anak yang tidak berbakti (durhaka) kepada kedua orang tuanya!',
+        modelAnswer: 'Tiga akibat tidak berbakti (durhaka) kepada orang tua adalah: (1) Mendapatkan murka dan dosa besar dari Allah SWT karena rida Allah bergantung pada rida orang tua; (2) Kehidupannya di dunia menjadi tidak berkah, gelisah, dan sulit mendapatkan pertolongan; serta (3) Di akhirat terancam dimasukkan ke dalam neraka dan tidak mencium bau surga.',
+        keyConcepts: [
+          'Mendapat murka Allah SWT dan termasuk dosa besar',
+          'Hidup tidak tenang, tidak berkah, atau kesulitan di dunia',
+          'Terancam masuk neraka / tidak masuk surga di akhirat'
+        ]
+      },
+      {
+        id: 'q27',
+        number: 27,
+        cp: 'cp1',
+        type: 'esai',
+        weight: 2,
+        indicator: '1.10 Memahami akibat tidak berbakti kepada guru',
+        theory: 'Tidak menghormati atau menyakiti hati guru dapat menghilangkan keberkahan ilmu, membuat pelajaran sulit dipahami, merusak akhlak siswa, serta menghambat kesuksesan di masa depan.',
+        prompt: 'Mengapa seorang murid yang tidak menghormati dan tidak berbakti kepada gurunya akan merugi? Jelaskan 3 akibatnya!',
+        modelAnswer: 'Murid yang tidak berbakti kepada guru akan merugi karena: (1) Ilmu yang dipelajari menjadi tidak berkah dan tidak bermanfaat dalam kehidupan; (2) Hati menjadi tertutup sehingga sulit memahami dan mengingat pelajaran; serta (3) Tumbuh menjadi pribadi yang sombong dan kurang dihargai di masyarakat.',
+        keyConcepts: [
+          'Ilmu menjadi tidak berkah dan kurang bermanfaat',
+          'Sulit memahami atau menyerap ilmu pelajaran',
+          'Merusak akhlak dan menghambat kesuksesan diri'
+        ]
+      },
+
+      // Bab 2: 2 Uraian (28, 29)
+      {
+        id: 'q28',
+        number: 28,
+        cp: 'cp2',
+        type: 'esai',
+        weight: 2,
+        indicator: '2.9 Memahami hal yang membatalkan puasa',
+        theory: 'Hal-hal yang membatalkan puasa antara lain: makan dan minum dengan sengaja, muntah dengan sengaja, keluar darah haid atau nifas, hilang akal (gila/pingsan seharian), serta murtad (keluar dari agama Islam).',
+        prompt: 'Sebutkan 4 hal yang dapat membatalkan ibadah puasa seseorang sehingga puasanya tidak sah!',
+        modelAnswer: 'Empat hal yang membatalkan puasa adalah: (1) Makan dan minum dengan sengaja pada siang hari; (2) Muntah yang disengaja; (3) Datangnya haid atau nifas bagi perempuan; dan (4) Hilang akal (gila) atau murtad.',
+        keyConcepts: [
+          'Makan dan minum dengan sengaja',
+          'Muntah dengan sengaja',
+          'Keluar darah haid atau nifas',
+          'Hilang akal (gila) atau murtad'
+        ]
+      },
+      {
+        id: 'q29',
+        number: 29,
+        cp: 'cp2',
+        type: 'esai',
+        weight: 2,
+        indicator: '2.10 Memahami hikmah puasa',
+        theory: 'Hikmah puasa Ramadhan antara lain: (1) Membentuk pribadi yang bertakwa (la\'allakum tattaqun), (2) Melatih kesabaran dan pengendalian hawa nafsu, (3) Menumbuhkan rasa empati dan kepedulian sosial terhadap fakir miskin, serta (4) Menyehatkan organ pencernaan tubuh.',
+        prompt: 'Jelaskan 3 hikmah utama melaksanakan ibadah puasa Ramadhan bagi kehidupan spiritual, sosial, dan kesehatan seorang Muslim!',
+        modelAnswer: 'Tiga hikmah utama puasa Ramadhan adalah: (1) Hikmah spiritual: meningkatkan ketakwaan kepada Allah SWT dan melatih kejujuran serta kesabaran; (2) Hikmah sosial: menumbuhkan empati dan kepedulian untuk berbagi kepada fakir miskin yang sering merasakan lapar; serta (3) Hikmah kesehatan: mengistirahatkan organ pencernaan dan menjaga kebugaran tubuh.',
+        keyConcepts: [
+          'Meningkatkan ketakwaan dan kesabaran (aspek spiritual)',
+          'Menumbuhkan empati dan kepedulian sosial kepada fakir miskin',
+          'Menyehatkan tubuh dan organ pencernaan'
+        ]
+      },
+
+      // Bab 3: 1 Uraian (30)
+      {
+        id: 'q30',
+        number: 30,
+        cp: 'cp3',
+        type: 'esai',
+        weight: 2,
+        indicator: '3.6 Memahami cara meneladani perilaku berani Nabi Muhammad SAW',
+        theory: 'Keberanian Nabi Muhammad SAW (syaja\'ah) bukan untuk menyombongkan diri, melainkan keberanian membela kebenaran, melindungi yang lemah, dan teguh menyampaikan dakwah Islam meski mendapat ancaman kaum kafir Quraisy. Di sekolah, siswa meneladaninya dengan berani berkata jujur, membela teman yang dirundung, dan percaya diri tampil di depan kelas.',
+        prompt: 'Nabi Muhammad SAW memiliki sifat pemberani (<em>syaja\'ah</em>) dalam menegakkan kebenaran. Berikan 3 contoh penerapan sikap berani tersebut dalam kehidupanmu di sekolah dan di rumah!',
+        modelAnswer: 'Tiga contoh meneladani keberanian Nabi Muhammad SAW adalah: (1) Berani berkata jujur mengakui kesalahan jika melanggar aturan di rumah atau sekolah; (2) Berani membela dan menolong teman yang mengalami perundungan (bullying) serta melaporkannya kepada guru; dan (3) Berani dan percaya diri tampil maju ke depan kelas untuk bertanya atau menyampaikan pendapat yang baik.',
+        keyConcepts: [
+          'Berani berkata jujur dan mengakui kesalahan',
+          'Berani membela kebenaran atau menolong teman yang dizalimi/dirundung',
+          'Percaya diri tampil di depan umum / menyampaikan pendapat yang benar'
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 4. BANK SOAL SIMULASI UJIAN (SET VARIASI BARU - 30 SOAL, STRUKTUR IDENTIK)
+     *    Memiliki tema, indikator, dan bobot yang sama persis dengan kisi-kisi,
+     *    namun dengan redaksi pertanyaan & studi kasus baru untuk simulasi ujian!
+     * =========================================================================
+     */
+    const EXAM_SIMULATION_QUESTIONS = [
+      // BAB 1: PG 1-5
+      {
+        id: 'sim1', number: 1, cp: 'cp1', type: 'pg', weight: 1,
+        indicator: '1.1 Menunjukkan arti akhlak',
+        theory: 'Akhlak adalah sifat yang tertanam kuat dalam jiwa seseorang yang melahirkan perbuatan secara mudah dan spontan tanpa memerlukan pemikiran panjang.',
+        prompt: 'Suatu perbuatan disebut sebagai cerminan <em>akhlak</em> apabila dilakukan secara ....',
+        options: [
+          'Spontan tanpa paksaan karena sudah menjadi kebiasaan jiwa',
+          'Terpaksa karena diawasi oleh guru atau orang tua',
+          'Berulang kali hanya saat ada kamera yang merekam',
+          'Ragu-ragu setelah mempertimbangkan untung ruginya'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Imam Al-Ghazali menjelaskan akhlak muncul spontan dari jiwa tanpa paksaan.',
+          'Salah. Perbuatan karena diawasi belum tentu mencerminkan akhlak asli.',
+          'Salah. Berbuat baik karena kamera termasuk riya, bukan akhlak ikhlas.',
+          'Salah. Perbuatan yang penuh keraguan bukan kebiasaan jiwa yang melekat.'
+        ]
+      },
+      {
+        id: 'sim2', number: 2, cp: 'cp1', type: 'pg', weight: 1,
+        indicator: '1.2 Memahami jenis akhlak',
+        theory: 'Akhlak terbagi dua: Akhlak Mahmudah (terpuji) dan Akhlak Mazmumah (tercela). Iri hati, dengki, dan berbohong adalah contoh akhlak mazmumah yang wajib dijauhi.',
+        prompt: 'Perilaku iri hati terhadap keberhasilan teman, suka berbohong, dan meremehkan orang lain termasuk contoh ....',
+        options: [
+          'Akhlak mahmudah',
+          'Akhlak mazmumah',
+          'Akhlak karimah',
+          'Akhlak hasanah'
+        ],
+        correctIndex: 1,
+        optionExplanations: [
+          'Salah. Akhlak mahmudah artinya akhlak terpuji.',
+          'Benar! Akhlak mazmumah artinya akhlak tercela atau perilaku buruk yang harus dihindari.',
+          'Salah. Akhlak karimah artinya akhlak mulia.',
+          'Salah. Hasanah berarti kebaikan.'
+        ]
+      },
+      {
+        id: 'sim3', number: 3, cp: 'cp1', type: 'pg', weight: 1,
+        indicator: '1.3 Memahami baik sangka dalam bahasa agama',
+        theory: 'Husnuzan mencakup berbaik sangka kepada Allah SWT saat mendapat ujian, berbaik sangka kepada diri sendiri dengan percaya diri, dan berbaik sangka kepada sesama.',
+        prompt: 'Ketika Nabila gagal meraih juara lomba tahfiz, ia tetap meyakini bahwa Allah SWT menyiapkan hikmah terbaik agar ia giat berlatih lagi. Sikap Nabila merupakan wujud ....',
+        options: [
+          'Husnuzan kepada Allah SWT',
+          'Suuzan kepada panitia lomba',
+          'Putus asa terhadap takdir',
+          'Takabur atas kemampuan diri'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Meyakini rencana terbaik Allah di balik ujian adalah bentuk husnuzan kepada Allah SWT.',
+          'Salah. Nabila tidak menyalahkan panitia.',
+          'Salah. Nabila justru bersemangat berlatih kembali.',
+          'Salah. Nabila bersikap rendah hati dan menerima hasil dengan lapang dada.'
+        ]
+      },
+      {
+        id: 'sim4', number: 4, cp: 'cp1', type: 'pg', weight: 1,
+        indicator: '1.4 Menunjukkan lawan Husnu zhon',
+        theory: 'Suuzan (berburuk sangka) merusak persaudaraan dan dilarang dalam Islam karena menimbulkan fitnah dan permusuhan.',
+        prompt: 'Kebalikan dari sikap <em>husnuzan</em> yang dapat merusak kerukunan antar teman di kelas adalah ....',
+        options: [
+          'Suuzan',
+          'Tasamuh',
+          'Ta\'awun',
+          'Syukur'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Suuzan (berburuk sangka) adalah lawan dari husnuzan.',
+          'Salah. Tasamuh artinya toleransi atau tenggang rasa.',
+          'Salah. Ta\'awun artinya tolong-menolong dalam kebaikan.',
+          'Salah. Syukur artinya berterima kasih atas nikmat Allah SWT.'
+        ]
+      },
+      {
+        id: 'sim5', number: 5, cp: 'cp1', type: 'pg', weight: 1,
+        indicator: '1.5 Menunjukkan alasan berbakti kepada orang tua',
+        theory: 'Ridha Allah SWT terletak pada ridha kedua orang tua, dan murka Allah SWT terletak pada murka kedua orang tua (H.R. Tirmidzi).',
+        prompt: 'Menurut hadis Nabi Muhammad SAW, keridaan Allah SWT terhadap seorang hamba sangat bergantung pada keridaan ....',
+        options: [
+          'Teman sepermainan',
+          'Kedua orang tua',
+          'Tetangga sebelah rumah',
+          'Ketua kelas'
+        ],
+        correctIndex: 1,
+        optionExplanations: [
+          'Salah. Teman baik penting, tetapi hadis menegaskan rida kedua orang tua.',
+          'Benar! "Rida Allah terletak pada rida orang tua, dan murka Allah terletak pada murka orang tua."',
+          'Salah. Tetangga wajib dihormati, namun hadis tersebut khusus tentang orang tua.',
+          'Salah. Tidak sesuai dengan matan hadis Nabi SAW.'
+        ]
+      },
+
+      // BAB 2: PG 6-10
+      {
+        id: 'sim6', number: 6, cp: 'cp2', type: 'pg', weight: 1,
+        indicator: '2.1 Menunjukkan arti puasa secara bahasa',
+        theory: 'Kata ash-shaum secara bahasa bermakna menahan diri (al-imsak) dari makan, minum, maupun ucapan yang sia-sia.',
+        prompt: 'Arti kata <em>al-imsak</em> yang menjadi makna bahasa dari ibadah puasa adalah ....',
+        options: [
+          'Menahan diri',
+          'Berbagi rezeki',
+          'Menyucikan jiwa',
+          'Berjalan cepat'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Al-imsak artinya menahan diri dari sesuatu.',
+          'Salah. Berbagi rezeki berkaitan dengan sedekah/infak.',
+          'Salah. Menyucikan jiwa adalah tazkiyatun nafs.',
+          'Salah. Berjalan cepat (sa\'i) adalah salah satu rukun haji/umrah.'
+        ]
+      },
+      {
+        id: 'sim7', number: 7, cp: 'cp2', type: 'pg', weight: 1,
+        indicator: '2.2 Menunjukkan arti puasa secara istilah',
+        theory: 'Puasa secara istilah tidak sah tanpa disertai niat ikhlas karena Allah SWT dan menahan diri dari pembatal puasa sejak fajar hingga Magrib.',
+        prompt: 'Agar menahan lapar dan dahaga dari Subuh hingga Magrib bernilai ibadah puasa secara istilah syariat, maka harus disertai dengan ....',
+        options: [
+          'Niat ibadah karena Allah SWT',
+          'Pamer kepada teman-teman di media sosial',
+          'Tidur sepanjang hari tanpa salat',
+          'Makan berlebihan saat berbuka'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Niat karena Allah SWT membedakan puasa ibadah dengan sekadar menahan lapar biasa.',
+          'Salah. Pamer (riya) menghilangkan pahala ibadah.',
+          'Salah. Meninggalkan salat wajib membatalkan pahala dan merupakan dosa besar.',
+          'Salah. Makan berlebihan (israf) dilarang dalam ajaran Islam.'
+        ]
+      },
+      {
+        id: 'sim8', number: 8, cp: 'cp2', type: 'pg', weight: 1,
+        stimulusKey: 'svgKlasifikasiPuasa',
+        indicator: '2.4 Memahami jenis puasa berdasarkan hukum pelaksanaannya',
+        prompt: 'Berdasarkan skema hukum puasa di atas, seseorang yang bernazar akan berpuasa 3 hari jika lulus ujian, maka hukum melaksanakan puasa nazar tersebut adalah ....',
+        options: [
+          'Wajib',
+          'Sunnah',
+          'Makruh',
+          'Haram'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Puasa nazar menjadi wajib ditunaikan ketika janji (nazar) kebaikan tersebut terpenuhi.',
+          'Salah. Sebelum dinazarkan hukumnya sunnah, namun setelah dinazarkan menjadi wajib.',
+          'Salah. Puasa makruh contohnya mengkhususkan hari Jumat saja.',
+          'Salah. Puasa haram contohnya pada Hari Raya Idul Fitri.'
+        ]
+      },
+      {
+        id: 'sim9', number: 9, cp: 'cp2', type: 'pg', weight: 1,
+        indicator: '2.5 Memahami syarat wajib Puasa',
+        prompt: 'Anak kecil yang belum baligh dan belum mumayyiz (misalnya usia 4 tahun) belum dikenai kewajiban puasa Ramadhan karena belum memenuhi ....',
+        options: [
+          'Syarat wajib puasa',
+          'Rukun puasa',
+          'Sunnah puasa',
+          'Hal yang membatalkan puasa'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Baligh merupakan salah satu syarat wajib puasa Ramadhan.',
+          'Salah. Rukun puasa adalah niat dan menahan diri dari pembatal puasa.',
+          'Salah. Sunnah puasa adalah amalan penyempurna puasa seperti sahur.',
+          'Salah. Pembatal puasa adalah hal yang merusak puasa yang sedang dijalankan.'
+        ]
+      },
+      {
+        id: 'sim10', number: 10, cp: 'cp2', type: 'pg', weight: 1,
+        indicator: '2.7 Memahami Rukun Puasa',
+        prompt: 'Dua hal pokok yang menjadi <strong>rukun puasa</strong> adalah ....',
+        options: [
+          'Niat dan menahan diri dari segala yang membatalkan puasa',
+          'Makan sahur dan menyegerakan berbuka puasa',
+          'Beragama Islam dan sudah mencapai usia baligh',
+          'Salat Tarawih dan membayar zakat fitrah'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Rukun puasa terdiri dari niat dan menahan diri (imsak) dari terbit fajar hingga terbenam matahari.',
+          'Salah. Sahur dan menyegerakan berbuka adalah sunnah puasa.',
+          'Salah. Islam dan baligh termasuk syarat wajib puasa.',
+          'Salah. Tarawih dan zakat fitrah adalah ibadah tersendiri di bulan Ramadhan.'
+        ]
+      },
+
+      // BAB 3: PG 11-15
+      {
+        id: 'sim11', number: 11, cp: 'cp3', type: 'pg', weight: 1,
+        indicator: '3.1 Memahami keadaan bangsa Arab sebelum Islam',
+        prompt: 'Meskipun bangsa Arab sebelum Islam dikenal sebagai masyarakat <em>Jahiliyah</em> dalam hal akidah dan akhlak, namun mereka memiliki kebiasaan positif yang tetap dipertahankan dalam Islam, yaitu ....',
+        options: [
+          'Memuliakan tamu dan menepati janji',
+          'Menyembah patung berhala di sekitar Ka\'bah',
+          'Mengundi nasib dengan anak panah',
+          'Membanggakan kesukuan secara berlebihan'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Bangsa Arab memiliki tradisi baik seperti dermawan, memuliakan tamu, dan menjaga kehormatan janji.',
+          'Salah. Menyembah berhala adalah praktik syirik jahiliyah.',
+          'Salah. Mengundi nasib (azlam) dilarang dalam Al-Qur\'an.',
+          'Salah. Fanatisme suku (ashabiyah) memicu perang saudara.'
+        ]
+      },
+      {
+        id: 'sim12', number: 12, cp: 'cp3', type: 'pg', weight: 1,
+        indicator: '3.2 Menunjukkan kapan Nabi Muhammad dilahirkan',
+        prompt: 'Tahun kelahiran Nabi Muhammad SAW dikenal dalam sejarah Islam dengan sebutan <em>Tahun Gajah</em> karena pada tahun tersebut terjadi peristiwa ....',
+        options: [
+          'Penyerangan Ka\'bah oleh pasukan bergajah pimpinan Raja Abrahah',
+          'Perjalanan hijrah pertama kaum Muslimin ke negeri Habasyah',
+          'Pembangunan kembali Masjid Nabawi di Kota Madinah',
+          'Perjanjian damai Hudaibiyah antara Makkah dan Madinah'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Raja Abrahah dari Yaman membawa pasukan bergajah untuk menghancurkan Ka\'bah lalu dihancurkan burung Ababil.',
+          'Salah. Hijrah ke Habasyah terjadi setelah masa kenabian.',
+          'Salah. Masjid Nabawi dibangun setelah peristiwa hijrah ke Madinah.',
+          'Salah. Perjanjian Hudaibiyah terjadi pada tahun ke-6 Hijriah.'
+        ]
+      },
+      {
+        id: 'sim13', number: 13, cp: 'cp3', type: 'pg', weight: 1,
+        stimulusKey: 'svgSilsilahNabi',
+        indicator: '3.3 Menjelaskan silsilah keturunan Nabi Muhammad SAW',
+        prompt: 'Perhatikan bagan silsilah di atas! Kakek Nabi Muhammad SAW yang sangat dihormati sebagai pemimpin Quraisy dan pemelihara Ka\'bah bernama ....',
+        options: [
+          'Abdul Muthalib',
+          'Abu Lahab',
+          'Abu Jahal',
+          'Waraqah bin Naufal'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Abdul Muthalib bin Hasyim adalah kakek Nabi Muhammad SAW.',
+          'Salah. Abu Lahab adalah paman Nabi yang menentang dakwah Islam.',
+          'Salah. Abu Jahal adalah pemuka Quraisy yang memusuhi Nabi.',
+          'Salah. Waraqah bin Naufal adalah sepupu Siti Khadijah.'
+        ]
+      },
+      {
+        id: 'sim14', number: 14, cp: 'cp3', type: 'pg', weight: 1,
+        indicator: '3.7 Menunjukkan cara meneladani kejujuran Nabi Muhammad SAW',
+        prompt: 'Ketika menjadi bendahara kelas, Farhan mencatat setiap pemasukan dan pengeluaran uang kas secara transparan tanpa mengambil sepeser pun untuk dirinya. Sikap Farhan meneladani sifat Nabi Muhammad SAW yaitu ....',
+        options: [
+          'Al-Amin (jujur dan dapat dipercaya)',
+          'Kikir dan perhitungan',
+          'Sombong atas jabatan',
+          'Ceroboh dalam bekerja'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Menjaga amanah keuangan dengan jujur adalah cerminan gelar Al-Amin.',
+          'Salah. Transparansi keuangan adalah bentuk tanggung jawab, bukan kikir.',
+          'Salah. Farhan justru menjalankan tugas dengan penuh amanah.',
+          'Salah. Pencatatan yang rapi menunjukkan ketelitian, bukan kecerobohan.'
+        ]
+      },
+      {
+        id: 'sim15', number: 15, cp: 'cp3', type: 'pg', weight: 1,
+        indicator: '3.10 Menjelaskan empat sifat wajib bagi Rasul',
+        prompt: 'Pasangan empat sifat wajib bagi Rasul beserta artinya yang paling tepat di bawah ini adalah ....',
+        options: [
+          'Siddiq (jujur), Amanah (dapat dipercaya), Tabligh (menyampaikan), Fathanah (cerdas)',
+          'Kizib (dusta), Khianat (ingkar), Kitman (menyembunyikan), Baladah (bodoh)',
+          'Wujud (ada), Qidam (terdahulu), Baqa (kekal), Mukhalafatu lil hawaditsi',
+          'Sabar, Syukur, Ikhlas, dan Tawakal'
+        ],
+        correctIndex: 0,
+        optionExplanations: [
+          'Benar! Siddiq, Amanah, Tabligh, dan Fathanah adalah 4 sifat wajib bagi Rasul.',
+          'Salah. Itu adalah 4 sifat mustahil bagi Rasul.',
+          'Salah. Itu adalah sebagian sifat wajib bagi Allah SWT.',
+          'Salah. Itu adalah akhlak terpuji secara umum, bukan 4 sifat wajib Rasul.'
+        ]
+      },
+
+      // ISIAN 16-25
+      {
+        id: 'sim16', number: 16, cp: 'cp1', type: 'isian', weight: 1,
+        indicator: '1.6 Memahami cara berbakti kepada orang tua',
+        theory: 'Mendoakan kedua orang tua setiap selesai salat wajib merupakan bukti bakti anak yang tidak pernah terputus meskipun orang tua telah tiada.',
+        prompt: 'Salah satu cara berbakti kepada kedua orang tua baik ketika mereka masih hidup maupun sudah wafat adalah senantiasa .... kebaikan dan ampunan untuk keduanya.',
+        acceptedAnswers: ['mendoakan', 'berdoa', 'doa'],
+        sampleAnswer: 'mendoakan',
+        explanation: 'Doa anak yang saleh adalah amal yang terus mengalir pahalanya bagi kedua orang tua.'
+      },
+      {
+        id: 'sim17', number: 17, cp: 'cp1', type: 'isian', weight: 1,
+        indicator: '1.8 Memahami alasan berbakti kepada guru',
+        theory: 'Guru membimbing murid dari tidak tahu menjadi tahu dengan penuh kesabaran sehingga layak dihormati setelah kedua orang tua.',
+        prompt: 'Kita wajib menghormati dan memuliakan guru karena gurulah yang membimbing kita dari tidak tahu menjadi ....',
+        acceptedAnswers: ['tahu', 'mengerti', 'paham', 'pandai', 'pintar', 'berilmu'],
+        sampleAnswer: 'tahu (atau berilmu / paham)',
+        explanation: 'Peran guru sebagai perantara sampainya ilmu menjadikan penghormatan kepada guru sangat mulia.'
+      },
+      {
+        id: 'sim18', number: 18, cp: 'cp1', type: 'isian', weight: 1,
+        indicator: '1.9 Menjelaskan cara bakti kepada guru',
+        theory: 'Mengucapkan salam dan mencium tangan atau menyapa dengan santun ketika berpapasan dengan guru adalah contoh adab murid yang terpuji.',
+        prompt: 'Apabila bertemu atau berpapasan dengan bapak/ibu guru di jalan maupun di lingkungan sekolah, sikap terpuji seorang siswa adalah mengucapkan ....',
+        acceptedAnswers: ['salam', 'assalamualaikum', 'sapaan'],
+        sampleAnswer: 'salam',
+        explanation: 'Mengucapkan salam sambil tersenyum ramah menunjukkan rasa hormat murid kepada gurunya.'
+      },
+      {
+        id: 'sim19', number: 19, cp: 'cp2', type: 'isian', weight: 1,
+        indicator: '2.3 Memahami jenis puasa berdasarkan pengertian puasa',
+        theory: 'Puasa sunnah adalah puasa yang dianjurkan; jika dikerjakan mendapat pahala, namun jika ditinggalkan tidak berdosa, seperti puasa Senin dan Kamis.',
+        prompt: 'Puasa yang apabila dikerjakan mendapatkan pahala dan apabila tidak dikerjakan tidak berdosa disebut puasa ....',
+        acceptedAnswers: ['sunnah', 'sunah'],
+        sampleAnswer: 'sunnah',
+        explanation: 'Puasa sunnah melengkapi kekurangan ibadah wajib dan menambah kecintaan Allah SWT kepada hamba-Nya.'
+      },
+      {
+        id: 'sim20', number: 20, cp: 'cp2', type: 'isian', weight: 1,
+        indicator: '2.6 Menunjukkan syarat sah puasa',
+        theory: 'Mumayyiz (sudah dapat membedakan hal yang baik dan buruk) menjadi syarat sahnya pelaksanaan ibadah puasa anak.',
+        prompt: 'Anak yang sudah dapat membedakan antara hal yang baik dan yang buruk sehingga puasanya dinilai sah disebut sudah ....',
+        acceptedAnswers: ['mumayyiz', 'mumayiz'],
+        sampleAnswer: 'mumayyiz',
+        explanation: 'Mumayyiz adalah salah satu syarat sah puasa selain beragama Islam, suci dari haid/nifas, dan pada waktu yang sah.'
+      },
+      {
+        id: 'sim21', number: 21, cp: 'cp2', type: 'isian', weight: 1,
+        indicator: '2.8 Memahami sunnah Puasa',
+        theory: 'Menyegerakan berbuka puasa begitu mendengar azan Magrib berkumandang termasuk amalan sunnah yang dicontohkan Rasulullah SAW.',
+        prompt: 'Ketika waktu Magrib telah tiba, umat Islam yang berpuasa disunnahkan untuk segera ....',
+        acceptedAnswers: ['berbuka', 'berbuka puasa', 'buka puasa'],
+        sampleAnswer: 'berbuka puasa',
+        explanation: 'Rasulullah SAW bersabda bahwa manusia senantiasa dalam kebaikan selama mereka menyegerakan berbuka puasa.'
+      },
+      {
+        id: 'sim22', number: 22, cp: 'cp3', type: 'isian', weight: 1,
+        indicator: '3.4 Memahami perilaku Nabi Muhammad sewaktu masih kecil',
+        theory: 'Sejak masa kanak-kanak Nabi Muhammad SAW tidak pernah menyembah berhala maupun mengikuti kebiasaan buruk anak-anak jahiliyah karena dipelihara oleh Allah SWT.',
+        prompt: 'Sejak masa kecil di Kota Makkah, Nabi Muhammad SAW selalu menjaga kesucian akidahnya dengan tidak pernah menyembah ....',
+        acceptedAnswers: ['berhala', 'patung', 'latta', 'uzza'],
+        sampleAnswer: 'berhala',
+        explanation: 'Allah SWT menjaga Nabi Muhammad SAW sejak kecil dari perbuatan syirik menyembah berhala.'
+      },
+      {
+        id: 'sim23', number: 23, cp: 'cp3', type: 'isian', weight: 1,
+        indicator: '3.5 Memahami perjalanan hidup Nabi Muhammad dari kecil hingga dewasa',
+        theory: 'Pada usia 12 tahun, Nabi Muhammad SAW diajak pamannya Abu Thalib berdagang menuju negeri Syam dan bertemu pendeta Bahira.',
+        prompt: 'Ketika berusia 12 tahun, Nabi Muhammad SAW diajak oleh pamannya Abu Thalib melakukan perjalanan berdagang ke negeri ....',
+        acceptedAnswers: ['syam', 'suriah'],
+        sampleAnswer: 'Syam',
+        explanation: 'Perjalanan dagang ke negeri Syam melatih pengalaman berwirausaha dan kejujuran Nabi Muhammad SAW.'
+      },
+      {
+        id: 'sim24', number: 24, cp: 'cp3', type: 'isian', weight: 1,
+        indicator: '3.8 Menjelaskan kemandirian Nabi Muhammad SAW dari kecil',
+        theory: 'Ketika beranjak dewasa, Nabi Muhammad SAW dipercaya mengelola barang dagangan milik seorang saudagar mulia bernama Siti Khadijah.',
+        prompt: 'Sebelum menikah, Nabi Muhammad SAW bekerja secara mandiri memperdagangkan barang milik seorang saudagar kaya bernama Siti ....',
+        acceptedAnswers: ['khadijah', 'khadijah al-kubra'],
+        sampleAnswer: 'Khadijah',
+        explanation: 'Keuntungan besar dan kejujuran Nabi saat membawa dagangan Siti Khadijah membuat Siti Khadijah kagum pada akhlak beliau.'
+      },
+      {
+        id: 'sim25', number: 25, cp: 'cp3', type: 'isian', weight: 1,
+        indicator: '3.9 Menjelaskan sifat Nabi Muhammad yang wajib kita teladani',
+        theory: 'Sifat kasih sayang Nabi Muhammad SAW tidak hanya ditujukan kepada manusia, melainkan kepada seluruh alam (Rahmatan lil Alamin).',
+        prompt: 'Nabi Muhammad SAW diutus Allah SWT sebagai pembawa kasih sayang bagi seluruh alam yang disebut <em>Rahmatan lil ....</em>',
+        acceptedAnswers: ['alamin', "'alamin", 'alam'],
+        sampleAnswer: 'Alamin',
+        explanation: 'Dalam Q.S. Al-Anbiya ayat 107 disebutkan bahwa Nabi Muhammad SAW diutus sebagai rahmat bagi semesta alam.'
+      },
+
+      // URAIAN 26-30
+      {
+        id: 'sim26', number: 26, cp: 'cp1', type: 'esai', weight: 2,
+        indicator: '1.7 Menjelaskan akibat tidak berbakti kepada orang tua',
+        theory: 'Durhaka kepada orang tua mengundang azab yang disegerakan di dunia serta siksa di akhirat.',
+        prompt: 'Jelaskan mengapa perbuatan durhaka kepada orang tua disebut sebagai salah satu dosa besar dan sebutkan 2 dampak buruknya bagi kehidupan seorang anak!',
+        modelAnswer: 'Durhaka kepada orang tua termasuk dosa besar karena Allah SWT menyandingkan perintah berbakti kepada orang tua langsung setelah perintah menyembah-Nya dan melarang menyekutukan-Nya. Dua dampak buruknya adalah: (1) Hidup menjadi tidak berkah, gelisah, dan jauh dari pertolongan Allah di dunia; serta (2) Mendapat murka Allah SWT dan ancaman siksa neraka di akhirat.',
+        keyConcepts: [
+          'Perintah berbakti disandingkan langsung dengan perintah menyembah Allah / dosa besar setelah syirik',
+          'Hidup tidak berkah / sulit di dunia',
+          'Mendapat murka Allah dan ancaman siksa neraka di akhirat'
+        ]
+      },
+      {
+        id: 'sim27', number: 27, cp: 'cp1', type: 'esai', weight: 2,
+        indicator: '1.10 Memahami akibat tidak berbakti kepada guru',
+        theory: 'Adab mendahului ilmu; hilangnya rasa hormat murid kepada guru mengakibatkan hilangnya keberkahan ilmu.',
+        prompt: 'Bagaimana hubungan antara sikap hormat kepada guru dengan keberkahan ilmu yang dipelajari siswa? Jelaskan beserta 2 akibat jika siswa meremehkan gurunya!',
+        modelAnswer: 'Sikap hormat dan berbakti kepada guru menjadi kunci turunnya keberkahan ilmu sehingga ilmu mudah dipahami dan bermanfaat. Jika siswa meremehkan gurunya, akibatnya: (1) Ilmu yang didapat menjadi tidak berkah dan mudah terlupakan; serta (2) Siswa kehilangan bimbingan akhlak mulia dan sulit meraih kesuksesan.',
+        keyConcepts: [
+          'Hormat kepada guru adalah kunci keberkahan ilmu',
+          'Ilmu menjadi tidak berkah / sulit dipahami atau mudah lupa',
+          'Akhlak rusak dan menghambat kesuksesan siswa'
+        ]
+      },
+      {
+        id: 'sim28', number: 28, cp: 'cp2', type: 'esai', weight: 2,
+        indicator: '2.9 Memahami hal yang membatalkan puasa',
+        theory: 'Perbedaan antara makan/minum karena lupa (tidak membatalkan puasa, merupakan rezeki dari Allah) dengan makan/minum sengaja (membatalkan puasa dan wajib qadha).',
+        prompt: 'Jelaskan perbedaan hukum antara orang yang makan atau minum karena <strong>lupa</strong> saat berpuasa dengan orang yang makan atau minum secara <strong>sengaja</strong>, lalu sebutkan 2 hal lain yang membatalkan puasa!',
+        modelAnswer: 'Orang yang makan atau minum karena benar-benar lupa saat berpuasa, puasanya tetap sah dan harus segera menghentikan makannya begitu teringat. Sebaliknya, orang yang makan atau minum dengan sengaja maka puasanya batal dan wajib menggantinya (qadha). Dua hal lain yang membatalkan puasa adalah muntah dengan sengaja dan keluarnya darah haid atau nifas.',
+        keyConcepts: [
+          'Makan/minum karena lupa tidak membatalkan puasa (puasa tetap sah)',
+          'Makan/minum dengan sengaja membatalkan puasa',
+          'Menyebutkan 2 pembatal lain (muntah sengaja, haid/nifas, gila, atau murtad)'
+        ]
+      },
+      {
+        id: 'sim29', number: 29, cp: 'cp2', type: 'esai', weight: 2,
+        indicator: '2.10 Memahami hikmah puasa',
+        theory: 'Puasa Ramadhan melatih kepekaan sosial dan kejujuran pribadi karena hanya Allah SWT dan diri sendiri yang mengetahui apakah seseorang benar-benar berpuasa.',
+        prompt: 'Bagaimana ibadah puasa Ramadhan dapat melatih sifat <strong>kejujuran</strong> dan <strong>kepedulian sosial</strong> pada diri seorang siswa? Jelaskan!',
+        modelAnswer: 'Puasa melatih kejujuran karena saat berada di tempat sepi tanpa pengawasan orang tua atau guru, siswa tetap menahan diri tidak makan dan minum karena yakin Allah Maha Melihat. Puasa juga melatih kepedulian sosial karena rasa lapar dan haus yang dirasakan membuat siswa memahami penderitaan fakir miskin sehingga terdorong untuk bersedekah.',
+        keyConcepts: [
+          'Melatih kejujuran karena merasa diawasi Allah SWT meski sendirian',
+          'Merasakan lapar dan haus seperti yang dialami fakir miskin',
+          'Mendorong rasa empati untuk berbagi dan bersedekah'
+        ]
+      },
+      {
+        id: 'sim30', number: 30, cp: 'cp3', type: 'esai', weight: 2,
+        indicator: '3.6 Memahami cara meneladani perilaku berani Nabi Muhammad SAW',
+        theory: 'Keberanian dalam Islam (syaja\'ah) adalah keberanian yang dilandasi kebenaran, bukan keberanian untuk berkelahi atau menyakiti orang lain.',
+        prompt: 'Jelaskan perbedaan antara sikap <strong>berani yang terpuji</strong> (meneladani Nabi Muhammad SAW) dengan sikap <strong>nekat/kasar yang tercela</strong>, serta berikan 2 contoh penerapannya di lingkungan sekolah!',
+        modelAnswer: 'Sikap berani yang terpuji (syaja\'ah) adalah keberanian membela kebenaran, kejujuran, dan melindungi orang yang lemah dengan cara santun, sedangkan sikap nekat/kasar adalah tindakan gegabah untuk menyakiti orang lain atau melanggar aturan. Contoh di sekolah: (1) Berani melaporkan tindakan perundungan kepada guru; dan (2) Berani mengakui kesalahan jika lupa mengerjakan PR tanpa berbohong.',
+        keyConcepts: [
+          'Berani terpuji bertujuan membela kebenaran/kejujuran, bukan menyakiti orang lain',
+          'Contoh 1: Berani jujur mengakui kesalahan / tidak menyontek',
+          'Contoh 2: Berani membela teman yang dirundung / melapor kepada guru'
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 5. STATE APLIKASI & PENYIMPANAN LOCALSTORAGE
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'pai_sas_2026_quiz_state_v1';
+    const API_KEY_STORAGE = 'pai_sas_2026_gemini_api_key';
+
+    let appState = {
+      mode: 'latihan', // 'latihan' | 'simulasi' | 'peta'
+      cpFilter: 'all',
+      latihanIndex: 0,
+      simulasiIndex: 0,
+      // Jawaban Mode Latihan: { [qId]: { answered, userAnswer, isCorrect, scorePoints, doubt, showAllOptions, aiEval, manualChecks } }
+      latihanAnswers: {},
+      // Jawaban Mode Simulasi: { [qId]: { userAnswer, doubt, aiEval, manualChecks } }
+      simulasiAnswers: {},
+      examSubmitted: false,
+      examSecondsRemaining: 3600, // 60 menit
+      discoveredTextModel: ''
+    };
+
+    let examTimerInterval = null;
+    let kisiChartInstance = null;
+    let examResultChartInstance = null;
+
+    // Muat state dari localStorage
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Gagal memuat state lokal:', e);
+      }
+      updateApiKeyIndicator();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Gagal menyimpan state lokal:', e);
+      }
+    }
+
+    function getCleanApiKey() {
+      try {
+        const raw = localStorage.getItem(API_KEY_STORAGE) || '';
+        return raw.trim().replace(/[\u200B-\u200D\uFEFF]/g, '');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function updateApiKeyIndicator() {
+      const dot = document.getElementById('apiKeyDot');
+      const key = getCleanApiKey();
+      if (!dot) return;
+      if (key && key.length > 10) {
+        dot.className = 'absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white';
+      } else {
+        dot.className = 'absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-slate-400 border-2 border-white';
+      }
+    }
+
+    // Helper Notifikasi Toast
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-800 text-white border-emerald-600',
+        error: 'bg-rose-800 text-white border-rose-600',
+        warning: 'bg-amber-800 text-white border-amber-600',
+        info: 'bg-slate-800 text-white border-slate-600'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium animate-fade-in ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Helper Render KaTeX di elemen tertentu
+    function renderMathIn(el) {
+      if (!el || typeof renderMathInElement !== 'function') return;
+      try {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '\\[', right: '\\]', display: true }
+          ],
+          throwOnError: false
+        });
+      } catch (err) {
+        console.warn('KaTeX render warning:', err);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. FUNGSI COPY HTML & UNDUH INDEX.HTML MANDIRI
+     * =========================================================================
+     */
+    function getFullSourceHtml() {
+      return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    }
+
+    function copyFullHtml() {
+      const htmlContent = getFullSourceHtml();
+      const textarea = document.createElement('textarea');
+      textarea.value = htmlContent;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        const ok = document.execCommand('copy');
+        if (ok) {
+          showToast('Seluruh kode HTML berhasil disalin ke clipboard!', 'success');
+        } else {
+          showToast('Gagal menyalin otomatis. Gunakan tombol Unduh index.html.', 'warning');
+        }
+      } catch (err) {
+        showToast('Gagal menyalin kode HTML.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function downloadHtmlFile() {
+      try {
+        const htmlContent = getFullSourceHtml();
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File index.html berhasil diunduh!', 'success');
+      } catch (err) {
+        showToast('Terjadi kendala saat mengunduh file.', 'error');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. PENGELOLAAN MODE (LATIHAN, SIMULASI UJIAN 60 MENIT, PETA MATERI)
+     * =========================================================================
+     */
+    function switchMode(newMode) {
+      appState.mode = newMode;
+      saveState();
+
+      // Update style tombol switcher
+      const btnLatihan = document.getElementById('btnModeLatihan');
+      const btnSimulasi = document.getElementById('btnModeSimulasi');
+      const btnPeta = document.getElementById('btnModePeta');
+      const activeClass = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-white text-emerald-700 shadow-xs';
+      const inactiveClass = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900';
+
+      btnLatihan.className = newMode === 'latihan' ? activeClass : inactiveClass;
+      btnSimulasi.className = newMode === 'simulasi' ? activeClass : inactiveClass;
+      btnPeta.className = newMode === 'peta' ? activeClass : inactiveClass;
+
+      // Filter CP hanya tampil di mode latihan
+      document.getElementById('cpFilterSelect').style.display = newMode === 'latihan' ? 'inline-block' : 'none';
+
+      // Atur timer simulasi
+      const timerBadge = document.getElementById('examTimerBadge');
+      const examBanner = document.getElementById('examNoticeBanner');
+      const btnSidebarFinish = document.getElementById('btnSidebarFinishExam');
+
+      if (newMode === 'simulasi' && !appState.examSubmitted) {
+        timerBadge.classList.remove('hidden');
+        timerBadge.classList.add('inline-flex');
+        examBanner.classList.remove('hidden');
+        btnSidebarFinish.classList.remove('hidden');
+        startExamTimer();
+      } else {
+        timerBadge.classList.add('hidden');
+        timerBadge.classList.remove('inline-flex');
+        examBanner.classList.add('hidden');
+        btnSidebarFinish.classList.add('hidden');
+        stopExamTimer();
+      }
+
+      // Tampilkan Section yang sesuai
+      const viewPeta = document.getElementById('viewPetaMateri');
+      const viewResult = document.getElementById('viewExamResult');
+      const viewWorkspace = document.getElementById('viewQuizWorkspace');
+
+      viewPeta.classList.add('hidden');
+      viewResult.classList.add('hidden');
+      viewWorkspace.classList.add('hidden');
+
+      if (newMode === 'peta') {
+        viewPeta.classList.remove('hidden');
+        renderPetaMateri();
+      } else if (newMode === 'simulasi' && appState.examSubmitted) {
+        viewResult.classList.remove('hidden');
+        renderExamResultPage();
+      } else {
+        viewWorkspace.classList.remove('hidden');
+        renderWorkspace();
+      }
+
+      updateHeaderProgress();
+    }
+
+    function applyCpFilter(cpVal) {
+      appState.cpFilter = cpVal;
+      appState.latihanIndex = 0;
+      saveState();
+      renderWorkspace();
+      updateHeaderProgress();
+    }
+
+    function getActiveQuestionList() {
+      if (appState.mode === 'simulasi') {
+        return EXAM_SIMULATION_QUESTIONS;
+      }
+      if (appState.cpFilter === 'all') {
+        return PRACTICE_QUESTIONS;
+      }
+      return PRACTICE_QUESTIONS.filter(q => q.cp === appState.cpFilter);
+    }
+
+    function getCurrentIndex() {
+      const list = getActiveQuestionList();
+      let idx = appState.mode === 'simulasi' ? appState.simulasiIndex : appState.latihanIndex;
+      if (idx < 0) idx = 0;
+      if (idx >= list.length) idx = list.length - 1;
+      return idx;
+    }
+
+    function setCurrentIndex(idx) {
+      if (appState.mode === 'simulasi') {
+        appState.simulasiIndex = idx;
+      } else {
+        appState.latihanIndex = idx;
+      }
+      saveState();
+      renderWorkspace();
+    }
+
+    function navigateQuestion(delta) {
+      const list = getActiveQuestionList();
+      const next = getCurrentIndex() + delta;
+      if (next >= 0 && next < list.length) {
+        setCurrentIndex(next);
+      }
+    }
+
+    // Timer Mundur 60 Menit Simulasi Ujian
+    function startExamTimer() {
+      stopExamTimer();
+      updateTimerDisplay();
+      examTimerInterval = setInterval(() => {
+        if (appState.mode !== 'simulasi' || appState.examSubmitted) {
+          stopExamTimer();
+          return;
+        }
+        appState.examSecondsRemaining -= 1;
+        if (appState.examSecondsRemaining <= 0) {
+          appState.examSecondsRemaining = 0;
+          saveState();
+          updateTimerDisplay();
+          stopExamTimer();
+          showToast('Waktu simulasi 60 menit telah habis! Ujian dikumpulkan otomatis.', 'warning');
+          finishExamSimulation();
+          return;
+        }
+        if (appState.examSecondsRemaining % 5 === 0) saveState();
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function stopExamTimer() {
+      if (examTimerInterval) {
+        clearInterval(examTimerInterval);
+        examTimerInterval = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const sec = Math.max(0, appState.examSecondsRemaining);
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      const text = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      const el = document.getElementById('examTimerText');
+      if (el) el.textContent = text;
+    }
+
+    /**
+     * =========================================================================
+     * 8. RENDERING WORKSPACE KUIS, STIMULUS, SOAL, & FEEDBACK
+     * =========================================================================
+     */
+    function renderWorkspace() {
+      const list = getActiveQuestionList();
+      const idx = getCurrentIndex();
+      const q = list[idx];
+      if (!q) return;
+
+      const isSim = appState.mode === 'simulasi';
+      const ansStore = isSim ? appState.simulasiAnswers : appState.latihanAnswers;
+      const record = ansStore[q.id] || {};
+
+      // Header Kartu Soal (INGAT: JANGAN tampilkan indikator sebelum dijawab!)
+      document.getElementById('qNumberBadge').textContent = `Soal ${q.number} / 30`;
+      const typeLabels = { pg: 'Pilihan Ganda', isian: 'Isian Singkat', esai: 'Uraian / Esai' };
+      document.getElementById('qTypeBadge').textContent = typeLabels[q.type] || q.type;
+      document.getElementById('qWeightBadge').textContent = `Bobot: ${q.weight}`;
+      document.getElementById('qBabBadge').textContent = KISI_MAP[q.cp]?.title || '';
+
+      // Update konteks Tutor AI
+      document.getElementById('tutorContextSummary').textContent = `Konteks: Soal #${q.number} (${typeLabels[q.type]})`;
+
+      // Tombol Ragu-ragu
+      const btnDoubt = document.getElementById('btnMarkDoubt');
+      if (record.doubt) {
+        btnDoubt.className = 'px-3 py-2.5 rounded-xl bg-amber-400 text-amber-950 font-bold text-xs transition cursor-pointer';
+        btnDoubt.textContent = '🚩 Ditandai Ragu';
+      } else {
+        btnDoubt.className = 'px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition cursor-pointer';
+        btnDoubt.textContent = '🚩 Ragu-ragu';
+      }
+
+      // Navigasi Prev / Next
+      document.getElementById('btnPrevQuestion').disabled = idx === 0;
+      const btnNext = document.getElementById('btnNextQuestion');
+      if (idx === list.length - 1) {
+        btnNext.textContent = isSim ? 'Selesai & Kumpulkan →' : 'Selesai Latihan ✓';
+        btnNext.onclick = () => {
+          if (isSim) openFinishExamModal();
+          else showToast('Anda sudah berada di soal terakhir! Cek progres di panel kanan.', 'success');
+        };
+      } else {
+        btnNext.textContent = 'Selanjutnya →';
+        btnNext.onclick = () => navigateQuestion(1);
+      }
+
+      // Render Stimulus Kaya (jika ada)
+      const stimBox = document.getElementById('stimulusContainer');
+      if (q.stimulusKey && STIMULI[q.stimulusKey]) {
+        stimBox.innerHTML = STIMULI[q.stimulusKey].html;
+        stimBox.classList.remove('hidden');
+      } else {
+        stimBox.innerHTML = '';
+        stimBox.classList.add('hidden');
+      }
+
+      // Render Pertanyaan
+      const promptEl = document.getElementById('questionPrompt');
+      promptEl.innerHTML = q.prompt;
+
+      // Render Area Jawaban sesuai bentuk soal
+      const interactionArea = document.getElementById('answerInteractionArea');
+      if (q.type === 'pg') {
+        renderPgInteraction(q, record, interactionArea, isSim);
+      } else if (q.type === 'isian') {
+        renderIsianInteraction(q, record, interactionArea, isSim);
+      } else if (q.type === 'esai') {
+        renderEsaiInteraction(q, record, interactionArea, isSim);
+      }
+
+      // Render Feedback & Indikator Soal (HANYA di Mode Latihan setelah dijawab/diperiksa)
+      const fbArea = document.getElementById('feedbackAndIndicatorArea');
+      if (!isSim && record.answered) {
+        fbArea.classList.remove('hidden');
+        renderFeedbackAndIndicator(q, record, fbArea);
+      } else {
+        fbArea.classList.add('hidden');
+        fbArea.innerHTML = '';
+      }
+
+      // Render Grid Navigasi Kanan & Math KaTeX
+      renderQuestionNavigator();
+      renderMathIn(document.getElementById('questionCard'));
+    }
+
+    // -------------------------------------------------------------------------
+    // 8A. INTERAKSI PILIHAN GANDA (PG)
+    // -------------------------------------------------------------------------
+    function renderPgInteraction(q, record, container, isSim) {
+      const letters = ['A', 'B', 'C', 'D'];
+      let html = '<div class="space-y-2.5">';
+
+      q.options.forEach((optText, i) => {
+        const isSelected = record.userAnswer === i;
+        let btnStyle = 'border-slate-200 bg-white hover:bg-slate-50 hover:border-emerald-400 text-slate-800';
+        let badgeStyle = 'bg-slate-100 text-slate-700';
+
+        if (isSim) {
+          if (isSelected) {
+            btnStyle = 'border-emerald-600 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-500/20';
+            badgeStyle = 'bg-emerald-600 text-white';
+          }
+        } else if (record.answered) {
+          if (i === q.correctIndex) {
+            btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+            badgeStyle = 'bg-emerald-600 text-white';
+          } else if (isSelected && i !== q.correctIndex) {
+            btnStyle = 'border-rose-500 bg-rose-50 text-rose-950';
+            badgeStyle = 'bg-rose-600 text-white';
+          } else {
+            btnStyle = 'border-slate-200 bg-slate-50/60 text-slate-500';
+          }
+        }
+
+        html += `
+          <button type="button" onclick="handleSelectPg('${q.id}', ${i})" class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-start gap-3 cursor-pointer ${btnStyle}">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${badgeStyle}">${letters[i]}</span>
+            <span class="text-sm sm:text-base leading-snug flex-1">${optText}</span>
+          </button>
+        `;
+      });
+
+      html += '</div>';
+      container.innerHTML = html;
+    }
+
+    function handleSelectPg(qId, optionIdx) {
+      const isSim = appState.mode === 'simulasi';
+      const list = getActiveQuestionList();
+      const q = list.find(item => item.id === qId);
+      if (!q) return;
+
+      if (isSim) {
+        appState.simulasiAnswers[qId] = {
+          ...(appState.simulasiAnswers[qId] || {}),
+          userAnswer: optionIdx
+        };
+      } else {
+        const isCorrect = optionIdx === q.correctIndex;
+        appState.latihanAnswers[qId] = {
+          ...(appState.latihanAnswers[qId] || {}),
+          answered: true,
+          userAnswer: optionIdx,
+          isCorrect,
+          scorePoints: isCorrect ? q.weight : 0
+        };
+      }
+
+      saveState();
+      renderWorkspace();
+      updateHeaderProgress();
+    }
+
+    // -------------------------------------------------------------------------
+    // 8B. INTERAKSI ISIAN SINGKAT
+    // -------------------------------------------------------------------------
+    function renderIsianInteraction(q, record, container, isSim) {
+      const currentVal = record.userAnswer || '';
+      const locked = !isSim && record.answered;
+
+      container.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="isianInputField"
+              type="text"
+              value="${escapeHtml(currentVal)}"
+              ${locked ? 'disabled' : ''}
+              oninput="handleIsianTyping('${q.id}', this.value)"
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); checkIsianAnswer('${q.id}'); }"
+              placeholder="Ketik jawaban singkat Anda di sini..."
+              class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none text-sm sm:text-base disabled:bg-slate-100 disabled:text-slate-600"
+            />
+            ${!isSim ? `
+              <button type="button" onclick="checkIsianAnswer('${q.id}')" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer shrink-0">
+                ${locked ? 'Cek Ulang' : 'Periksa Jawaban'}
+              </button>
+            ` : ''}
+          </div>
+          ${!isSim && locked ? `
+            <button type="button" onclick="unlockIsianRetry('${q.id}')" class="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer">
+              ↻ Ubah / Latih Ulang Jawaban Isian
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function handleIsianTyping(qId, val) {
+      if (appState.mode === 'simulasi') {
+        appState.simulasiAnswers[qId] = {
+          ...(appState.simulasiAnswers[qId] || {}),
+          userAnswer: val
+        };
+        saveState();
+        renderQuestionNavigator();
+        updateHeaderProgress();
+      }
+    }
+
+    function unlockIsianRetry(qId) {
+      if (appState.latihanAnswers[qId]) {
+        appState.latihanAnswers[qId].answered = false;
+        saveState();
+        renderWorkspace();
+      }
+    }
+
+    function normalizeText(str) {
+      return (str || '')
+        .toLowerCase()
+        .trim()
+        .replace(/['"`.,!?()-]/g, '')
+        .replace(/\s+/g, ' ');
+    }
+
+    function checkIsianAnswer(qId) {
+      const input = document.getElementById('isianInputField');
+      const rawVal = input ? input.value : '';
+      if (!rawVal.trim()) {
+        showToast('Silakan ketik jawaban singkat terlebih dahulu.', 'warning');
+        return;
+      }
+      const list = getActiveQuestionList();
+      const q = list.find(item => item.id === qId);
+      if (!q) return;
+
+      const normUser = normalizeText(rawVal);
+      const isCorrect = q.acceptedAnswers.some(ans => {
+        const normAns = normalizeText(ans);
+        return normUser === normAns || (normAns.length >= 4 && normUser.includes(normAns));
+      });
+
+      appState.latihanAnswers[qId] = {
+        ...(appState.latihanAnswers[qId] || {}),
+        answered: true,
+        userAnswer: rawVal.trim(),
+        isCorrect,
+        scorePoints: isCorrect ? q.weight : 0
+      };
+
+      saveState();
+      renderWorkspace();
+      updateHeaderProgress();
+    }
+
+    // -------------------------------------------------------------------------
+    // 8C. INTERAKSI ESAI / URAIAN (BILAH SIMBOL CEPAT + AI SEMANTIK + MANDIRI)
+    // -------------------------------------------------------------------------
+    const QUICK_SYMBOLS = ['×', '÷', '²', '³', '√', '±', '≈', '→', '°', 'Δ', 'π', 'ﷺ', 'ﷻ', '‘', '’'];
+
+    function renderEsaiInteraction(q, record, container, isSim) {
+      const currentVal = record.userAnswer || '';
+
+      let symbolButtonsHtml = QUICK_SYMBOLS.map(sym => `
+        <button type="button" onclick="insertSymbolToEssay('${sym}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 text-xs font-bold border border-slate-200 transition cursor-pointer">
+          ${sym}
+        </button>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="space-y-3">
+          <!-- Bilah Bantuan Input Simbol -->
+          <div class="flex flex-wrap items-center gap-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200">
+            <span class="text-[11px] font-semibold text-slate-500 px-1">Simbol Cepat:</span>
+            ${symbolButtonsHtml}
+          </div>
+
+          <!-- Kotak Jawaban Esai -->
+          <textarea
+            id="esaiTextareaField"
+            rows="4"
+            oninput="handleEsaiTyping('${q.id}', this.value)"
+            placeholder="Tuliskan penjelasan lengkap Anda dengan kalimat sendiri sesuai konsep materi..."
+            class="w-full p-3.5 sm:p-4 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none text-sm sm:text-base leading-relaxed"
+          >${escapeHtml(currentVal)}</textarea>
+
+          <!-- Tombol Aksi Esai -->
+          ${!isSim ? `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btnEvalEsaiAI" onclick="evaluateEssayWithAI('${q.id}')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer flex items-center gap-2">
+                  <span>✨ Periksa &amp; Nilai dengan AI</span>
+                </button>
+                <button type="button" onclick="openManualEssayRubric('${q.id}')" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                  📋 Nilai Mandiri (Rubrik)
+                </button>
+              </div>
+              <span class="text-[11px] text-slate-400">Penilaian berbasis makna &amp; kelengkapan konsep</span>
+            </div>
+          ` : `
+            <p class="text-xs text-slate-500">Jawaban esai tersimpan otomatis dan akan dievaluasi setelah ujian dikumpulkan.</p>
+          `}
+        </div>
+      `;
+    }
+
+    function insertSymbolToEssay(sym) {
+      const ta = document.getElementById('esaiTextareaField');
+      if (!ta) return;
+      const start = ta.selectionStart || 0;
+      const end = ta.selectionEnd || 0;
+      const val = ta.value;
+      ta.value = val.substring(0, start) + sym + val.substring(end);
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = start + sym.length;
+      ta.dispatchEvent(new Event('input'));
+    }
+
+    function handleEsaiTyping(qId, val) {
+      if (appState.mode === 'simulasi') {
+        appState.simulasiAnswers[qId] = {
+          ...(appState.simulasiAnswers[qId] || {}),
+          userAnswer: val
+        };
+        saveState();
+        renderQuestionNavigator();
+        updateHeaderProgress();
+      } else {
+        appState.latihanAnswers[qId] = {
+          ...(appState.latihanAnswers[qId] || {}),
+          userAnswer: val
+        };
+        saveState();
+      }
+    }
+
+    function openManualEssayRubric(qId) {
+      const ta = document.getElementById('esaiTextareaField');
+      const text = ta ? ta.value.trim() : '';
+      if (!text) {
+        showToast('Tuliskan jawaban uraian Anda terlebih dahulu sebelum menilai.', 'warning');
+        return;
+      }
+      const prev = appState.latihanAnswers[qId] || {};
+      appState.latihanAnswers[qId] = {
+        ...prev,
+        answered: true,
+        userAnswer: text,
+        manualChecks: prev.manualChecks || []
+      };
+      recalcManualEssayScore(qId, false);
+      saveState();
+      renderWorkspace();
+      updateHeaderProgress();
+    }
+
+    function toggleManualConceptCheck(qId, conceptIdx, isSim = false) {
+      const store = isSim ? appState.simulasiAnswers : appState.latihanAnswers;
+      const list = isSim ? EXAM_SIMULATION_QUESTIONS : PRACTICE_QUESTIONS;
+      const q = list.find(item => item.id === qId);
+      if (!q) return;
+
+      const rec = store[qId] || { userAnswer: '', manualChecks: [] };
+      const checks = new Set(rec.manualChecks || []);
+      if (checks.has(conceptIdx)) checks.delete(conceptIdx);
+      else checks.add(conceptIdx);
+
+      rec.manualChecks = Array.from(checks);
+      rec.answered = true;
+      store[qId] = rec;
+
+      recalcManualEssayScore(qId, isSim);
+      saveState();
+
+      if (isSim && appState.examSubmitted) {
+        renderExamResultPage();
+      } else {
+        renderWorkspace();
+      }
+      updateHeaderProgress();
+    }
+
+    function recalcManualEssayScore(qId, isSim) {
+      const store = isSim ? appState.simulasiAnswers : appState.latihanAnswers;
+      const list = isSim ? EXAM_SIMULATION_QUESTIONS : PRACTICE_QUESTIONS;
+      const q = list.find(item => item.id === qId);
+      const rec = store[qId];
+      if (!q || !rec) return;
+
+      const totalConcepts = q.keyConcepts.length;
+      const checkedCount = (rec.manualChecks || []).length;
+      const ratio = totalConcepts > 0 ? checkedCount / totalConcepts : 0;
+      rec.scorePoints = Number((ratio * q.weight).toFixed(2));
+      rec.isCorrect = ratio >= 0.6;
+    }
+
+    // -------------------------------------------------------------------------
+    // 8D. RENDER FEEDBACK INSTAN + INDIKATOR & KONSEP TEORI (SETELAH DIJAWAB)
+    // -------------------------------------------------------------------------
+    function renderFeedbackAndIndicator(q, record, container) {
+      let feedbackHtml = '';
+
+      if (q.type === 'pg') {
+        const isCorrect = record.isCorrect;
+        const letters = ['A', 'B', 'C', 'D'];
+        const chosenLetter = letters[record.userAnswer];
+        const correctLetter = letters[q.correctIndex];
+        const specificReason = q.optionExplanations[record.userAnswer] || '';
+        const showAll = !!record.showAllOptions;
+
+        feedbackHtml = `
+          <div class="rounded-2xl p-4 border ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'} space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-sm sm:text-base flex items-center gap-2">
+                <span>${isCorrect ? '✅ Jawaban Anda Benar!' : `❌ Kurang Tepat (Kunci: ${correctLetter})`}</span>
+              </div>
+              <button type="button" onclick="toggleShowAllPgOptions('${q.id}')" class="px-2.5 py-1 rounded-lg bg-white/80 hover:bg-white border border-slate-300 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                ${showAll ? 'Sembunyikan Bedah Opsi' : '🔍 Bedah Semua Opsi (A–D)'}
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm leading-relaxed">
+              <strong>Analisis Pilihan ${chosenLetter}:</strong> ${specificReason}
+            </p>
+            ${showAll ? `
+              <div class="mt-3 pt-3 border-t border-slate-200/70 space-y-1.5 text-xs bg-white/80 p-3 rounded-xl text-slate-700">
+                <div class="font-bold text-slate-900 mb-1">Bedah Lengkap Setiap Pilihan Jawaban:</div>
+                ${q.options.map((opt, idx) => `
+                  <div class="p-2 rounded-lg ${idx === q.correctIndex ? 'bg-emerald-100/70 text-emerald-950 font-medium' : 'bg-slate-50'}">
+                    <strong>${letters[idx]}. ${opt}:</strong> ${q.optionExplanations[idx]}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else if (q.type === 'isian') {
+        const isCorrect = record.isCorrect;
+        feedbackHtml = `
+          <div class="rounded-2xl p-4 border ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'} space-y-1.5">
+            <div class="font-bold text-sm sm:text-base">
+              ${isCorrect ? '✅ Jawaban Isian Tepat!' : `❌ Belum Tepat — Jawaban Referensi: "${q.sampleAnswer}"`}
+            </div>
+            <p class="text-xs sm:text-sm leading-relaxed">${q.explanation}</p>
+          </div>
+        `;
+      } else if (q.type === 'esai') {
+        feedbackHtml = renderEssayEvaluationBox(q, record, false);
+      }
+
+      // Kotak Indikator Soal & Konsep Teori sesuai Kisi-Kisi (muncul DI BAGIAN BAWAH setelah menjawab)
+      const indicatorBoxHtml = `
+        <div class="rounded-2xl p-4 bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-bold uppercase tracking-wider">Indikator Kisi-Kisi</span>
+            <span class="text-xs sm:text-sm font-bold text-slate-900">${q.indicator}</span>
+          </div>
+          <div class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-white p-3 rounded-xl border border-slate-200/80">
+            <strong class="text-slate-900">Konsep Teori &amp; Ringkasan Materi:</strong> ${q.theory}
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = feedbackHtml + indicatorBoxHtml;
+    }
+
+    function toggleShowAllPgOptions(qId) {
+      if (appState.latihanAnswers[qId]) {
+        appState.latihanAnswers[qId].showAllOptions = !appState.latihanAnswers[qId].showAllOptions;
+        saveState();
+        renderWorkspace();
+      }
+    }
+
+    function renderEssayEvaluationBox(q, record, isSim) {
+      const ai = record.aiEval;
+      let aiBlock = '';
+
+      if (ai) {
+        const scoreColor = ai.skor >= 80 ? 'text-emerald-700 bg-emerald-100' : ai.skor >= 60 ? 'text-amber-700 bg-amber-100' : 'text-rose-700 bg-rose-100';
+        aiBlock = `
+          <div class="rounded-2xl p-4 bg-indigo-50/70 border border-indigo-200 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-indigo-950 text-sm flex items-center gap-1.5">
+                <span>✨ Hasil Penilaian Semantik AI</span>
+                <span class="text-[11px] font-normal text-indigo-600">(${escapeHtml(ai.modelUsed || 'Gemini')})</span>
+              </div>
+              <span class="px-3 py-1 rounded-xl font-extrabold text-sm ${scoreColor}">Skor: ${ai.skor}/100 (${record.scorePoints}/${q.weight} poin)</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+              <div class="bg-white p-3 rounded-xl border border-emerald-200">
+                <div class="font-bold text-emerald-800 mb-1">✅ Poin yang Sudah Tepat:</div>
+                <p class="text-slate-700 leading-relaxed">${escapeHtml(ai.poin_tepat)}</p>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-amber-200">
+                <div class="font-bold text-amber-800 mb-1">⚠️ Konsep Terlewat / Perlu Dilengkapi:</div>
+                <p class="text-slate-700 leading-relaxed">${escapeHtml(ai.konsep_terlewat)}</p>
+              </div>
+            </div>
+
+            <div class="bg-white p-3 rounded-xl border border-indigo-200 text-xs space-y-1">
+              <div class="font-bold text-indigo-900">💡 Feedback &amp; Saran Perbaikan:</div>
+              <p class="text-slate-700 leading-relaxed">${escapeHtml(ai.feedback)}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      // Rubrik Checklist Mandiri & Jawaban Model (selalu tersedia sebagai pendamping atau fallback tanpa API Key)
+      const checks = new Set(record.manualChecks || []);
+      const checklistHtml = q.keyConcepts.map((kc, i) => `
+        <label class="flex items-start gap-2.5 p-2 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 cursor-pointer text-xs">
+          <input type="checkbox" ${checks.has(i) ? 'checked' : ''} onchange="toggleManualConceptCheck('${q.id}', ${i}, ${isSim})" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500" />
+          <span class="text-slate-700 flex-1">${kc}</span>
+        </label>
+      `).join('');
+
+      return `
+        <div class="space-y-3">
+          ${aiBlock}
+          <div class="rounded-2xl p-4 bg-emerald-50/60 border border-emerald-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-emerald-950 text-xs sm:text-sm">📋 Rubrik Konsep Kunci &amp; Jawaban Model Referensi</div>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-800 text-xs font-bold">
+                Perolehan Poin: ${record.scorePoints || 0} / ${q.weight}
+              </span>
+            </div>
+            <div class="bg-white p-3 rounded-xl border border-emerald-200 text-xs sm:text-sm text-slate-800 leading-relaxed">
+              <strong class="text-emerald-900">Jawaban Model Ideal:</strong> ${q.modelAnswer}
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-bold text-emerald-800">Checklist Konsep Kunci (Centang poin yang sudah tercakup pada jawabanmu):</div>
+              ${checklistHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 8E. NAVIGATOR NOMOR SOAL & PROGRES HEADER
+    // -------------------------------------------------------------------------
+    function renderQuestionNavigator() {
+      const list = getActiveQuestionList();
+      const activeIdx = getCurrentIndex();
+      const isSim = appState.mode === 'simulasi';
+      const store = isSim ? appState.simulasiAnswers : appState.latihanAnswers;
+
+      document.getElementById('navSubsetLabel').textContent = `${list.length} Soal`;
+
+      const grid = document.getElementById('questionGridNav');
+      grid.innerHTML = list.map((q, idx) => {
+        const rec = store[q.id] || {};
+        const isCurrent = idx === activeIdx;
+        let btnClass = 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200';
+
+        if (rec.doubt) {
+          btnClass = 'bg-amber-400 text-amber-950 font-bold border-amber-500';
+        } else if (isSim) {
+          const hasAns = rec.userAnswer !== undefined && String(rec.userAnswer).trim() !== '';
+          if (hasAns) btnClass = 'bg-emerald-600 text-white font-bold border-emerald-700';
+        } else if (rec.answered) {
+          if (q.type === 'esai') {
+            btnClass = (rec.scorePoints || 0) >= q.weight * 0.6
+              ? 'bg-emerald-600 text-white font-bold border-emerald-700'
+              : 'bg-amber-500 text-white font-bold border-amber-600';
+          } else {
+            btnClass = rec.isCorrect
+              ? 'bg-emerald-600 text-white font-bold border-emerald-700'
+              : 'bg-rose-600 text-white font-bold border-rose-700';
+          }
+        }
+
+        const ring = isCurrent ? 'ring-2 ring-offset-1 ring-slate-900 scale-105' : '';
+        return `
+          <button type="button" onclick="setCurrentIndex(${idx})" class="h-9 rounded-lg border text-xs font-semibold transition cursor-pointer ${btnClass} ${ring}">
+            ${q.number}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleDoubtFlag() {
+      const list = getActiveQuestionList();
+      const q = list[getCurrentIndex()];
+      if (!q) return;
+      const store = appState.mode === 'simulasi' ? appState.simulasiAnswers : appState.latihanAnswers;
+      const rec = store[q.id] || {};
+      rec.doubt = !rec.doubt;
+      store[q.id] = rec;
+      saveState();
+      renderWorkspace();
+    }
+
+    function updateHeaderProgress() {
+      const isSim = appState.mode === 'simulasi';
+      const questions = isSim ? EXAM_SIMULATION_QUESTIONS : PRACTICE_QUESTIONS;
+      const store = isSim ? appState.simulasiAnswers : appState.latihanAnswers;
+
+      let answeredCount = 0;
+      let earnedWeight = 0;
+
+      questions.forEach(q => {
+        const rec = store[q.id];
+        if (!rec) return;
+        if (isSim) {
+          if (rec.userAnswer !== undefined && String(rec.userAnswer).trim() !== '') {
+            answeredCount++;
+          }
+        } else {
+          if (rec.answered) {
+            answeredCount++;
+            earnedWeight += Number(rec.scorePoints || 0);
+          }
+        }
+      });
+
+      const pct = Math.round((answeredCount / 30) * 100);
+      document.getElementById('progressCountText').textContent = `${answeredCount} / 30`;
+      document.getElementById('progressBarFill').style.width = `${pct}%`;
+
+      const scoreBox = document.getElementById('liveScoreBox');
+      const scoreVal = document.getElementById('liveScoreValue');
+
+      if (isSim && !appState.examSubmitted) {
+        scoreBox.classList.add('hidden');
+      } else {
+        scoreBox.classList.remove('hidden');
+        const finalScore = ((earnedWeight / 35) * 100).toFixed(1);
+        scoreVal.textContent = finalScore;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 9. ALUR PENYELESAIAN SIMULASI UJIAN & HALAMAN RAPOR HASIL AKHIR
+     * =========================================================================
+     */
+    function openFinishExamModal() {
+      let answered = 0;
+      EXAM_SIMULATION_QUESTIONS.forEach(q => {
+        const r = appState.simulasiAnswers[q.id];
+        if (r && r.userAnswer !== undefined && String(r.userAnswer).trim() !== '') answered++;
+      });
+      document.getElementById('finishExamSummaryText').textContent =
+        `Anda telah menjawab ${answered} dari 30 soal simulasi. Setelah dikumpulkan, waktu berhenti dan seluruh pembahasan serta evaluasi esai akan ditampilkan.`;
+      const modal = document.getElementById('finishExamModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFinishExamModal() {
+      const modal = document.getElementById('finishExamModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function finishExamSimulation() {
+      closeFinishExamModal();
+      stopExamTimer();
+
+      // Nilai otomatis soal PG & Isian simulasi
+      EXAM_SIMULATION_QUESTIONS.forEach(q => {
+        const rec = appState.simulasiAnswers[q.id] || { userAnswer: '' };
+        rec.answered = true;
+        if (q.type === 'pg') {
+          rec.isCorrect = rec.userAnswer === q.correctIndex;
+          rec.scorePoints = rec.isCorrect ? q.weight : 0;
+        } else if (q.type === 'isian') {
+          const normUser = normalizeText(rec.userAnswer || '');
+          rec.isCorrect = normUser.length > 0 && q.acceptedAnswers.some(a => {
+            const na = normalizeText(a);
+            return normUser === na || (na.length >= 4 && normUser.includes(na));
+          });
+          rec.scorePoints = rec.isCorrect ? q.weight : 0;
+        } else if (q.type === 'esai') {
+          if (rec.scorePoints === undefined) {
+            rec.scorePoints = 0;
+            rec.isCorrect = false;
+          }
+        }
+        appState.simulasiAnswers[q.id] = rec;
+      });
+
+      appState.examSubmitted = true;
+      saveState();
+      switchMode('simulasi');
+    }
+
+    function restartExamSimulation() {
+      appState.simulasiAnswers = {};
+      appState.examSubmitted = false;
+      appState.simulasiIndex = 0;
+      appState.examSecondsRemaining = 3600;
+      saveState();
+      switchMode('simulasi');
+      showToast('Simulasi ujian baru 60 menit dimulai!', 'info');
+    }
+
+    function renderExamResultPage() {
+      let pgScore = 0, isianScore = 0, esaiScore = 0;
+      const cpStats = {
+        cp1: { earned: 0, max: 13 }, // 5 PG (5) + 3 Isian (3) + 2 Uraian (4) = 12
+        cp2: { earned: 0, max: 12 }, // 5 PG (5) + 3 Isian (3) + 2 Uraian (4) = 12
+        cp3: { earned: 0, max: 11 }  // 5 PG (5) + 4 Isian (4) + 1 Uraian (2) = 11
+      };
+      cpStats.cp1.max = 12;
+
+      EXAM_SIMULATION_QUESTIONS.forEach(q => {
+        const rec = appState.simulasiAnswers[q.id] || {};
+        const pts = Number(rec.scorePoints || 0);
+        if (q.type === 'pg') pgScore += pts;
+        else if (q.type === 'isian') isianScore += pts;
+        else if (q.type === 'esai') esaiScore += pts;
+        cpStats[q.cp].earned += pts;
+      });
+
+      const totalBobot = pgScore + isianScore + esaiScore;
+      const nilaiAkhir = ((totalBobot / 35) * 100).toFixed(1);
+
+      // Update Header Score
+      document.getElementById('liveScoreBox').classList.remove('hidden');
+      document.getElementById('liveScoreValue').textContent = nilaiAkhir;
+
+      // Render Kartu Ringkasan
+      document.getElementById('examSummaryCards').innerHTML = `
+        <div class="col-span-2 lg:col-span-1 p-4 rounded-2xl bg-emerald-600 text-white">
+          <div class="text-xs font-semibold text-emerald-100">Nilai Akhir Simulasi</div>
+          <div class="text-3xl font-extrabold mt-1">${nilaiAkhir}</div>
+          <div class="text-[11px] text-emerald-100 mt-1">Bobot: ${totalBobot.toFixed(1)} / 35</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="text-xs text-slate-500 font-semibold">Pilihan Ganda</div>
+          <div class="text-xl font-extrabold text-slate-900 mt-1">${pgScore} / 15</div>
+          <div class="text-[11px] text-slate-500 mt-1">15 soal × bobot 1</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="text-xs text-slate-500 font-semibold">Isian Singkat</div>
+          <div class="text-xl font-extrabold text-slate-900 mt-1">${isianScore} / 10</div>
+          <div class="text-[11px] text-slate-500 mt-1">10 soal × bobot 1</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="text-xs text-slate-500 font-semibold">Uraian / Esai</div>
+          <div class="text-xl font-extrabold text-slate-900 mt-1">${esaiScore.toFixed(1)} / 10</div>
+          <div class="text-[11px] text-slate-500 mt-1">5 soal × bobot 2</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+          <div class="text-xs text-indigo-700 font-semibold">Predikat</div>
+          <div class="text-xl font-extrabold text-indigo-950 mt-1">${nilaiAkhir >= 85 ? 'Sangat Baik' : nilaiAkhir >= 75 ? 'Baik' : 'Perlu Latihan'}</div>
+          <div class="text-[11px] text-indigo-700 mt-1">KKTP Target: 75.0</div>
+        </div>
+      `;
+
+      // Render Rincian Indikator
+      document.getElementById('examIndicatorBreakdown').innerHTML = EXAM_SIMULATION_QUESTIONS.map(q => {
+        const rec = appState.simulasiAnswers[q.id] || {};
+        const ok = (rec.scorePoints || 0) >= q.weight * 0.6;
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200">
+            <div class="min-w-0">
+              <span class="font-bold text-slate-900">No. ${q.number}:</span>
+              <span class="text-slate-700">${q.indicator}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+              ${rec.scorePoints || 0}/${q.weight} poin
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      // Render Chart.js Capaian Kompetensi
+      const ctx = document.getElementById('examResultChart');
+      if (ctx) {
+        if (examResultChartInstance) examResultChartInstance.destroy();
+        examResultChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Akhlak Terpuji', 'Puasa Ramadhan', 'Kisah Nabi SAW'],
+            datasets: [{
+              label: 'Persentase Capaian (%)',
+              data: [
+                Math.round((cpStats.cp1.earned / cpStats.cp1.max) * 100),
+                Math.round((cpStats.cp2.earned / cpStats.cp2.max) * 100),
+                Math.round((cpStats.cp3.earned / cpStats.cp3.max) * 100)
+              ],
+              backgroundColor: ['#10b981', '#0284c7', '#f59e0b'],
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 100 } },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      // Render Pembahasan Lengkap Semua 30 Soal
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('examFullReviewList').innerHTML = EXAM_SIMULATION_QUESTIONS.map(q => {
+        const rec = appState.simulasiAnswers[q.id] || {};
+        let detailHtml = '';
+
+        if (q.type === 'pg') {
+          const userLet = rec.userAnswer !== undefined ? letters[rec.userAnswer] : 'Tidak dijawab';
+          const corrLet = letters[q.correctIndex];
+          detailHtml = `
+            <p class="text-xs sm:text-sm"><strong>Jawaban Anda:</strong> ${userLet} • <strong>Kunci:</strong> ${corrLet}</p>
+            <p class="text-xs text-slate-600">${q.optionExplanations[q.correctIndex]}</p>
+          `;
+        } else if (q.type === 'isian') {
+          detailHtml = `
+            <p class="text-xs sm:text-sm"><strong>Jawaban Anda:</strong> "${escapeHtml(rec.userAnswer || '-')}" • <strong>Kunci Referensi:</strong> "${q.sampleAnswer}"</p>
+            <p class="text-xs text-slate-600">${q.explanation}</p>
+          `;
+        } else if (q.type === 'esai') {
+          detailHtml = `
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs sm:text-sm">
+              <strong>Jawaban Anda:</strong> ${escapeHtml(rec.userAnswer || '(Kosong)')}
+            </div>
+            <div class="flex justify-end">
+              <button type="button" onclick="evaluateExamSingleEssayWithAI('${q.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">
+                ✨ Nilai Esai Ini dengan AI
+              </button>
+            </div>
+            ${renderEssayEvaluationBox(q, rec, true)}
+          `;
+        }
+
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">Soal #${q.number} (${q.type.toUpperCase()})</span>
+              <span class="text-xs font-bold ${(rec.scorePoints || 0) >= q.weight * 0.6 ? 'text-emerald-700' : 'text-rose-700'}">
+                Skor: ${rec.scorePoints || 0} / ${q.weight}
+              </span>
+            </div>
+            <div class="font-semibold text-sm sm:text-base text-slate-900">${q.prompt}</div>
+            ${detailHtml}
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+              <div class="font-bold text-emerald-800">Indikator: ${q.indicator}</div>
+              <div class="text-slate-700"><strong>Konsep Teori:</strong> ${q.theory}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderMathIn(document.getElementById('viewExamResult'));
+    }
+
+    /**
+     * =========================================================================
+     * 10. RENDER PETA MATERI & CHART KISI-KISI
+     * =========================================================================
+     */
+    function renderPetaMateri() {
+      const container = document.getElementById('petaBabContainer');
+      container.innerHTML = Object.values(KISI_MAP).map(bab => `
+        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-bold">${bab.rincian}</span>
+            <h4 class="text-base font-extrabold text-slate-900">${bab.title}</h4>
+            <p class="text-xs text-slate-600">${bab.subtitle}</p>
+            <ul class="space-y-1 pt-2 border-t border-slate-200/80 text-xs text-slate-700">
+              ${bab.indikatorList.map((ind, i) => `<li>${i + 1}. ${ind}</li>`).join('')}
+            </ul>
+          </div>
+          <button onclick="filterAndStartBab('${bab.id}')" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-600 hover:text-white text-emerald-700 border border-emerald-300 text-xs font-bold transition cursor-pointer">
+            Latih Bab Ini →
+          </button>
+        </div>
+      `).join('');
+
+      const ctx = document.getElementById('kisiChart');
+      if (ctx) {
+        if (kisiChartInstance) kisiChartInstance.destroy();
+        kisiChartInstance = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['PG (15 Soal • Bobot 15)', 'Isian (10 Soal • Bobot 10)', 'Uraian (5 Soal • Bobot 10)'],
+            datasets: [{
+              data: [15, 10, 10],
+              backgroundColor: ['#059669', '#0284c7', '#f59e0b'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { font: { size: 11 } } }
+            }
+          }
+        });
+      }
+
+      renderMathIn(document.getElementById('viewPetaMateri'));
+    }
+
+    function filterAndStartBab(cpId) {
+      document.getElementById('cpFilterSelect').value = cpId;
+      appState.cpFilter = cpId;
+      appState.latihanIndex = 0;
+      switchMode('latihan');
+    }
+
+    /**
+     * =========================================================================
+     * 11. INTEGRASI GEMINI API: AUTO-DISCOVERY MODEL TEKS AKTIF (ANTI-404 & ANTI-TTS)
+     *     - GET /v1beta/models?key=...
+     *     - Filter supportedGenerationMethods.includes('generateContent')
+     *     - Blacklist ketat model non-teks (-tts, audio, image, imagen, veo, embedding, aqa, robotics, computer-use, live, dialog)
+     *     - Prioritas seri Flash terbaru + Fallback berurutan pada error 400/404/429/500/503
+     *     - Berhenti segera hanya jika 401/403 API Key tidak valid
+     * =========================================================================
+     */
+    const NON_TEXT_BLACKLIST = [
+      '-tts', 'tts', 'audio', 'image', 'imagen', 'veo', 'embedding',
+      'aqa', 'robotics', 'computer-use', 'live', 'dialog', 'vision', 'bisociative'
+    ];
+
+    const FALLBACK_TEXT_CANDIDATES = [
+      'gemini-3.5-flash',
+      'gemini-3-flash',
+      'gemini-3-flash-preview',
+      'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-2.0-flash',
+      'gemini-2.0-flash-lite'
+    ];
+
+    function isValidTextGenerationModel(modelObj) {
+      const name = (modelObj.name || '').toLowerCase();
+      const methods = modelObj.supportedGenerationMethods || [];
+      if (!methods.includes('generateContent')) return false;
+      if (!name.includes('gemini')) return false;
+      for (const bad of NON_TEXT_BLACKLIST) {
+        if (name.includes(bad)) return false;
+      }
+      return true;
+    }
+
+    function scoreModelPriority(modelName) {
+      const n = modelName.toLowerCase();
+      if (n.includes('3.5-flash')) return 100;
+      if (n.includes('3-flash') || n.includes('3.0-flash')) return 95;
+      if (n.includes('2.5-flash') && !n.includes('lite')) return 90;
+      if (n.includes('2.5-flash-lite')) return 85;
+      if (n.includes('2.0-flash') && !n.includes('lite')) return 80;
+      if (n.includes('2.0-flash-lite')) return 75;
+      if (n.includes('flash')) return 65;
+      if (n.includes('pro')) return 50;
+      return 30;
+    }
+
+    async function discoverActiveTextModels(apiKey) {
+      const candidateSet = new Set();
+
+      // Jika sudah pernah terverifikasi di sesi ini, taruh paling depan
+      if (appState.discoveredTextModel) {
+        candidateSet.add(appState.discoveredTextModel);
+      }
+
+      try {
+        const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(listUrl, { method: 'GET' });
+
+        if (res.status === 401 || res.status === 403) {
+          throw new Error('AUTH_INVALID: API Key Gemini tidak valid atau belum diaktifkan.');
+        }
+
+        if (res.ok) {
+          const data = await res.json();
+          const models = Array.isArray(data.models) ? data.models : [];
+          const validModels = models
+            .filter(isValidTextGenerationModel)
+            .map(m => m.name.replace(/^models\//, ''))
+            .sort((a, b) => scoreModelPriority(b) - scoreModelPriority(a));
+
+          validModels.forEach(m => candidateSet.add(m));
+        }
+      } catch (err) {
+        if (err.message && err.message.startsWith('AUTH_INVALID')) {
+          throw err;
+        }
+        // Jika list models gagal sementara, tetap lanjut menggunakan daftar fallback terkurasi
+      }
+
+      FALLBACK_TEXT_CANDIDATES.forEach(m => candidateSet.add(m));
+      return Array.from(candidateSet);
+    }
+
+    async function callGeminiWithAutoFallback(apiKey, payloadBuilder) {
+      const cleanKey = (apiKey || '').trim().replace(/[\u200B-\u200D\uFEFF]/g, '');
+      if (!cleanKey) {
+        throw new Error('NO_KEY: Gemini API Key belum diisi. Klik ikon ⚙️ di pojok kanan atas untuk memasukkan API Key.');
+      }
+
+      const candidates = await discoverActiveTextModels(cleanKey);
+      let lastErrorMessage = 'Gagal terhubung ke layanan Gemini API.';
+
+      for (const modelId of candidates) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+        const bodyObj = payloadBuilder(modelId);
+
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyObj)
+          });
+
+          if (response.status === 401 || response.status === 403) {
+            throw new Error('AUTH_INVALID: API Key tidak valid atau ditolak server Google AI (401/403). Periksa kembali kunci Anda.');
+          }
+
+          if (!response.ok) {
+            let errDetail = `HTTP ${response.status}`;
+            try {
+              const errJson = await response.json();
+              errDetail = errJson?.error?.message || errDetail;
+            } catch (_) {}
+
+            lastErrorMessage = `Model ${modelId}: ${errDetail}`;
+            // Loop fallback berurutan pada error 400, 404, 429, 500, 503
+            if ([400, 404, 429, 500, 503].includes(response.status)) {
+              continue;
+            }
+            throw new Error(lastErrorMessage);
+          }
+
+          const resultJson = await response.json();
+          const textPart = resultJson?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!textPart) {
+            lastErrorMessage = `Model ${modelId} mengembalikan respons kosong.`;
+            continue;
+          }
+
+          // Simpan model aktif yang berhasil diverifikasi
+          appState.discoveredTextModel = modelId;
+          saveState();
+          const labelEl = document.getElementById('tutorActiveModelLabel');
+          if (labelEl) labelEl.textContent = `Model Aktif: ${modelId}`;
+
+          return { text: textPart, modelUsed: modelId };
+        } catch (err) {
+          if (err.message && err.message.startsWith('AUTH_INVALID')) {
+            throw err;
+          }
+          if (err instanceof TypeError) {
+            lastErrorMessage = 'Koneksi jaringan terblokir atau offline (periksa koneksi internet / kebijakan sandbox iframe pratinjau).';
+            break;
+          }
+          lastErrorMessage = err.message || lastErrorMessage;
+        }
+      }
+
+      throw new Error(lastErrorMessage);
+    }
+
+    // -------------------------------------------------------------------------
+    // 11A. PENILAIAN ESAI SEMANTIK DENGAN GEMINI API (JSON TERSTRUKTUR 4 KOMPONEN)
+    // -------------------------------------------------------------------------
+    async function runSemanticEssayGrading(q, userAnswerText) {
+      const apiKey = getCleanApiKey();
+      const systemPrompt = `Anda adalah guru Pendidikan Agama Islam (PAI) & Budi Pekerti yang adil, objektif, dan mendidik.
+Tugas Anda mengevaluasi jawaban uraian/esai siswa secara SEMANTIK (berdasarkan makna dan kelengkapan esensi konsep kunci, BUKAN pencocokan kata per kata). Jawaban hasil parafrase yang mencakup esensi konsep kunci wajib mendapat skor penuh.
+
+Kembalikan HANYA objek JSON valid dengan 4 properti berikut:
+1. "skor": angka bulat 0 sampai 100 berdasarkan kelengkapan konsep kunci yang tercakup.
+2. "poin_tepat": ringkasan poin-poin dari jawaban siswa yang sudah tepat dan sesuai konsep.
+3. "konsep_terlewat": konsep penting dari rubrik yang masih terlewat atau kurang akurat (tulis "Tidak ada, seluruh konsep kunci sudah tercakup dengan baik." jika skor >= 90).
+4. "feedback": masukan konstruktif yang hangat, mendidik, beserta contoh penyempurnaan jawaban ideal.`;
+
+      const userPrompt = `Pertanyaan Soal:
+${q.prompt.replace(/<[^>]*>/g, '')}
+
+Jawaban Model (Referensi):
+${q.modelAnswer}
+
+Daftar Konsep Kunci (Rubrik Penilaian):
+${q.keyConcepts.map((c, idx) => `${idx + 1}. ${c}`).join('\n')}
+
+Jawaban Siswa:
+"${userAnswerText}"`;
+
+      const { text, modelUsed } = await callGeminiWithAutoFallback(apiKey, () => ({
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        },
+        contents: [
+          { role: 'user', parts: [{ text: userPrompt }] }
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              skor: { type: 'INTEGER' },
+              poin_tepat: { type: 'STRING' },
+              konsep_terlewat: { type: 'STRING' },
+              feedback: { type: 'STRING' }
+            },
+            required: ['skor', 'poin_tepat', 'konsep_terlewat', 'feedback']
+          }
+        }
+      }));
+
+      // Bersihkan potensi markdown code fence sebelum JSON.parse
+      const cleanedJsonStr = text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      const parsed = JSON.parse(cleanedJsonStr);
+      const clampedScore = Math.max(0, Math.min(100, Number(parsed.skor || 0)));
+
+      return {
+        skor: clampedScore,
+        poin_tepat: parsed.poin_tepat || '-',
+        konsep_terlewat: parsed.konsep_terlewat || '-',
+        feedback: parsed.feedback || '-',
+        modelUsed
+      };
+    }
+
+    async function evaluateEssayWithAI(qId) {
+      const ta = document.getElementById('esaiTextareaField');
+      const userText = ta ? ta.value.trim() : '';
+      if (!userText) {
+        showToast('Silakan tuliskan jawaban uraian Anda terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const apiKey = getCleanApiKey();
+      if (!apiKey) {
+        showToast('API Key belum diisi — dialihkan ke mode penilaian mandiri (Rubrik).', 'info');
+        openManualEssayRubric(qId);
+        return;
+      }
+
+      const q = PRACTICE_QUESTIONS.find(item => item.id === qId);
+      if (!q) return;
+
+      const btn = document.getElementById('btnEvalEsaiAI');
+      const origLabel = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳ Menilai Semantik AI...</span>';
+      }
+
+      try {
+        const evalObj = await runSemanticEssayGrading(q, userText);
+        const earned = Number(((evalObj.skor / 100) * q.weight).toFixed(2));
+
+        appState.latihanAnswers[qId] = {
+          ...(appState.latihanAnswers[qId] || {}),
+          answered: true,
+          userAnswer: userText,
+          aiEval: evalObj,
+          scorePoints: earned,
+          isCorrect: evalObj.skor >= 60
+        };
+        saveState();
+        renderWorkspace();
+        updateHeaderProgress();
+        showToast(`Penilaian AI selesai! Skor: ${evalObj.skor}/100`, 'success');
+      } catch (err) {
+        showToast(`AI tidak terhubung (${err.message}). Gunakan Rubrik Penilaian Mandiri di bawah.`, 'warning');
+        openManualEssayRubric(qId);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origLabel;
+        }
+      }
+    }
+
+    async function evaluateExamSingleEssayWithAI(qId) {
+      const q = EXAM_SIMULATION_QUESTIONS.find(item => item.id === qId);
+      const rec = appState.simulasiAnswers[qId];
+      if (!q || !rec || !(rec.userAnswer || '').trim()) {
+        showToast('Jawaban esai kosong, tidak dapat dinilai AI.', 'warning');
+        return;
+      }
+      if (!getCleanApiKey()) {
+        showToast('Masukkan Gemini API Key di ikon ⚙️ untuk menilai otomatis, atau gunakan checklist rubrik.', 'info');
+        return;
+      }
+      showToast(`Menilai Soal #${q.number} dengan AI...`, 'info');
+      try {
+        const evalObj = await runSemanticEssayGrading(q, rec.userAnswer.trim());
+        rec.aiEval = evalObj;
+        rec.scorePoints = Number(((evalObj.skor / 100) * q.weight).toFixed(2));
+        rec.isCorrect = evalObj.skor >= 60;
+        saveState();
+        renderExamResultPage();
+        showToast(`Soal #${q.number} selesai dinilai (${evalObj.skor}/100)!`, 'success');
+      } catch (err) {
+        showToast(`Gagal menilai via AI: ${err.message}`, 'error');
+      }
+    }
+
+    async function evaluateAllExamEssaysWithAI() {
+      if (!getCleanApiKey()) {
+        showToast('API Key belum diisi. Silakan isi di ikon ⚙️ atau gunakan checklist rubrik pada tiap esai.', 'warning');
+        openSettingsModal();
+        return;
+      }
+      const essayQuestions = EXAM_SIMULATION_QUESTIONS.filter(q => q.type === 'esai');
+      const btn = document.getElementById('btnBatchEvalAI');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Sedang Menilai Semua Esai...';
+      }
+
+      let count = 0;
+      for (const q of essayQuestions) {
+        const rec = appState.simulasiAnswers[q.id];
+        if (rec && (rec.userAnswer || '').trim()) {
+          try {
+            const evalObj = await runSemanticEssayGrading(q, rec.userAnswer.trim());
+            rec.aiEval = evalObj;
+            rec.scorePoints = Number(((evalObj.skor / 100) * q.weight).toFixed(2));
+            rec.isCorrect = evalObj.skor >= 60;
+            count++;
+          } catch (err) {
+            showToast(`Terhenti pada Soal #${q.number}: ${err.message}`, 'error');
+            break;
+          }
+        }
+      }
+
+      saveState();
+      renderExamResultPage();
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = '✨ Nilai Semua Esai via AI';
+      }
+      if (count > 0) showToast(`Berhasil menilai ${count} jawaban esai menggunakan AI!`, 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // 11B. PANEL TUTOR AI KONTEKSTUAL
+    // -------------------------------------------------------------------------
+    function toggleTutorDrawer(open) {
+      const backdrop = document.getElementById('tutorDrawerBackdrop');
+      const drawer = document.getElementById('tutorDrawer');
+      if (open) {
+        backdrop.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        backdrop.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function sendTutorQuickPrompt(text) {
+      const input = document.getElementById('tutorInputText');
+      if (input) input.value = text;
+      handleTutorSubmit(new Event('submit'));
+    }
+
+    async function handleTutorSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('tutorInputText');
+      const questionText = input ? input.value.trim() : '';
+      if (!questionText) return;
+
+      const chatBox = document.getElementById('tutorChatMessages');
+      chatBox.innerHTML += `
+        <div class="flex justify-end">
+          <div class="bg-indigo-600 text-white rounded-2xl rounded-br-xs px-3.5 py-2.5 max-w-[85%] text-xs sm:text-sm shadow-2xs">
+            ${escapeHtml(questionText)}
+          </div>
+        </div>
+      `;
+      input.value = '';
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      const loadingId = 'tutorLoading_' + Date.now();
+      chatBox.innerHTML += `
+        <div id="${loadingId}" class="bg-white border border-slate-200 rounded-2xl p-3 text-xs text-slate-500 animate-pulse">
+          🤖 Tutor AI sedang menyusun penjelasan...
+        </div>
+      `;
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      // Ambil konteks soal aktif
+      const list = getActiveQuestionList();
+      const q = list[getCurrentIndex()] || PRACTICE_QUESTIONS[0];
+      const isSim = appState.mode === 'simulasi';
+      const store = isSim ? appState.simulasiAnswers : appState.latihanAnswers;
+      const rec = store[q.id] || {};
+
+      let userAnsSummary = 'Belum dijawab';
+      if (q.type === 'pg' && rec.userAnswer !== undefined) {
+        userAnsSummary = `Memilih opsi ${['A', 'B', 'C', 'D'][rec.userAnswer]} (${q.options[rec.userAnswer]})`;
+      } else if (rec.userAnswer) {
+        userAnsSummary = `"${rec.userAnswer}"`;
+      }
+
+      const systemPrompt = `Anda adalah Tutor AI mata pelajaran Pendidikan Agama Islam (PAI) & Budi Pekerti yang ramah, sabar, dan inspiratif.
+Bantu siswa memahami konsep materi berdasarkan konteks soal berikut.
+ATURAN PENTING: Jika siswa belum menjawab soal (status: Belum dijawab) atau sedang dalam Mode Simulasi Ujian, JANGAN langsung membocorkan huruf kunci jawaban; berikan petunjuk konsep dan analogi agar siswa berpikir mandiri. Jika siswa sudah menjawab, jelaskan analisisnya secara mendalam dan santun.`;
+
+      const contextMessage = `[KONTEKS SOAL AKTIF]
+Mode: ${isSim ? 'Simulasi Ujian' : 'Mode Latihan'}
+Bab: ${KISI_MAP[q.cp]?.title}
+Indikator: ${q.indicator}
+Pertanyaan: ${q.prompt.replace(/<[^>]*>/g, '')}
+Materi Teori: ${q.theory}
+Status Jawaban Siswa: ${userAnsSummary}
+
+[PERTANYAAN SISWA KEPADA TUTOR AI]
+${questionText}`;
+
+      try {
+        const apiKey = getCleanApiKey();
+        const { text } = await callGeminiWithAutoFallback(apiKey, () => ({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: contextMessage }] }]
+        }));
+
+        const loadEl = document.getElementById(loadingId);
+        if (loadEl) loadEl.remove();
+
+        const formattedReply = escapeHtml(text)
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n/g, '<br/>');
+
+        chatBox.innerHTML += `
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-bl-xs p-3.5 text-slate-800 text-xs sm:text-sm leading-relaxed shadow-2xs">
+            ${formattedReply}
+          </div>
+        `;
+      } catch (err) {
+        const loadEl = document.getElementById(loadingId);
+        if (loadEl) loadEl.remove();
+
+        chatBox.innerHTML += `
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-rose-800 text-xs leading-relaxed">
+            <strong>Kendala Koneksi Tutor AI:</strong> ${escapeHtml(err.message)}
+          </div>
+        `;
+      }
+
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    /**
+     * =========================================================================
+     * 12. PENGATURAN API KEY, TES KONEKSI NYATA, & MODAL RESET
+     * =========================================================================
+     */
+    function openSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      document.getElementById('apiKeyInput').value = getCleanApiKey();
+      document.getElementById('apiTestResultBox').classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveApiKey() {
+      const raw = document.getElementById('apiKeyInput').value || '';
+      const cleaned = raw.trim().replace(/[\u200B-\u200D\uFEFF]/g, '');
+      localStorage.setItem(API_KEY_STORAGE, cleaned);
+      appState.discoveredTextModel = '';
+      saveState();
+      updateApiKeyIndicator();
+      closeSettingsModal();
+      showToast(cleaned ? 'Gemini API Key berhasil disimpan!' : 'API Key dikosongkan.', 'success');
+    }
+
+    function clearApiKey() {
+      document.getElementById('apiKeyInput').value = '';
+      localStorage.removeItem(API_KEY_STORAGE);
+      appState.discoveredTextModel = '';
+      saveState();
+      updateApiKeyIndicator();
+      const box = document.getElementById('apiTestResultBox');
+      box.className = 'p-3 rounded-xl text-xs leading-relaxed border bg-slate-50 border-slate-200 text-slate-700';
+      box.textContent = 'API Key telah dihapus dari penyimpanan lokal.';
+      box.classList.remove('hidden');
+    }
+
+    async function testGeminiApiConnection() {
+      const raw = document.getElementById('apiKeyInput').value || '';
+      const cleaned = raw.trim().replace(/[\u200B-\u200D\uFEFF]/g, '');
+      const box = document.getElementById('apiTestResultBox');
+      const btn = document.getElementById('btnTestApi');
+
+      if (!cleaned) {
+        box.className = 'p-3 rounded-xl text-xs leading-relaxed border bg-amber-50 border-amber-200 text-amber-800';
+        box.textContent = 'Silakan tempel Gemini API Key terlebih dahulu sebelum melakukan uji koneksi.';
+        box.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Menguji Model Aktif...';
+      box.className = 'p-3 rounded-xl text-xs leading-relaxed border bg-slate-50 border-slate-200 text-slate-600';
+      box.textContent = 'Mendeteksi daftar model teks aktif & melakukan uji panggil generateContent...';
+      box.classList.remove('hidden');
+
+      try {
+        // Simpan sementara agar terpakai jika lolos
+        localStorage.setItem(API_KEY_STORAGE, cleaned);
+        appState.discoveredTextModel = '';
+
+        const { text, modelUsed } = await callGeminiWithAutoFallback(cleaned, () => ({
+          contents: [{ role: 'user', parts: [{ text: 'Balas singkat dengan satu kalimat: Koneksi PAI berhasil.' }] }]
+        }));
+
+        updateApiKeyIndicator();
+        box.className = 'p-3 rounded-xl text-xs leading-relaxed border bg-emerald-50 border-emerald-200 text-emerald-900';
+        box.innerHTML = `✅ <strong>Koneksi Berhasil!</strong><br/>Model Teks Aktif Terverifikasi: <code>${escapeHtml(modelUsed)}</code><br/>Respons: "${escapeHtml(text.trim())}"`;
+      } catch (err) {
+        box.className = 'p-3 rounded-xl text-xs leading-relaxed border bg-rose-50 border-rose-200 text-rose-900';
+        box.innerHTML = `❌ <strong>Koneksi Gagal:</strong> ${escapeHtml(err.message)}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔌 Tes Koneksi API Key';
+      }
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetProgress() {
+      closeResetModal();
+      stopExamTimer();
+      const keptModel = appState.discoveredTextModel;
+      appState = {
+        mode: 'latihan',
+        cpFilter: 'all',
+        latihanIndex: 0,
+        simulasiIndex: 0,
+        latihanAnswers: {},
+        simulasiAnswers: {},
+        examSubmitted: false,
+        examSecondsRemaining: 3600,
+        discoveredTextModel: keptModel
+      };
+      document.getElementById('cpFilterSelect').value = 'all';
+      saveState();
+      switchMode('latihan');
+      showToast('Seluruh progres pengerjaan berhasil di-reset.', 'success');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /**
+     * =========================================================================
+     * 13. INISIALISASI APLIKASI SAAT HALAMAN DIMUAT
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      document.getElementById('cpFilterSelect').value = appState.cpFilter || 'all';
+      switchMode(appState.mode || 'latihan');
+    });
+  </script>
+</body>
+</html>
